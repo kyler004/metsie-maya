@@ -1,0 +1,25 @@
+"""Root URL configuration for Metsié-Maya."""
+
+from django.conf import settings
+from django.contrib import admin
+from django.urls import path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from apps.core.views import api_status_view, health_live_view, health_ready_view
+
+urlpatterns = [
+    path("health/live", health_live_view, name="health-live"),
+    path("health/ready", health_ready_view, name="health-ready"),
+    path("api/v1/status/", api_status_view, name="api-status"),
+    path("admin/", admin.site.urls),
+]
+
+if settings.ENABLE_API_DOCS:
+    urlpatterns += [
+        path("api/v1/schema/", SpectacularAPIView.as_view(), name="openapi-schema"),
+        path(
+            "api/v1/docs/",
+            SpectacularSwaggerView.as_view(url_name="openapi-schema"),
+            name="openapi-docs",
+        ),
+    ]

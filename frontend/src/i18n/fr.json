@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "name": "Metsié-Maya",
+    "tagline": "Réseau de don de sang · Cameroun",
+    "pilotBadge": "Pilote : Yaoundé"
+  },
+  "nav": {
+    "home": "Accueil",
+    "donor": "Donneur",
+    "family": "Famille",
+    "hospital": "Hôpital",
+    "admin": "Admin",
+    "switchLanguage": "Changer de langue"
+  },
+  "home": {
+    "eyebrow": "Coordination d'urgence vérifiée",
+    "title": "Relier les hôpitaux aux donneurs compatibles à proximité.",
+    "subtitle": "Metsié-Maya remplace les appels dispersés par des alertes vérifiées, ciblées par groupe sanguin et distance, tout en protégeant vos données de santé.",
+    "cards": {
+      "donor": {
+        "title": "Espace Donneur",
+        "description": "Recevez des alertes urgentes près de chez vous, confirmez votre disponibilité et suivez votre délai entre deux dons.",
+        "cta": "Devenir donneur"
+      },
+      "family": {
+        "title": "Demande Familiale",
+        "description": "Soumettez une demande liée à un hôpital vérifié. L'établissement valide avant tout envoi d'alerte aux donneurs.",
+        "cta": "Soumettre une demande"
+      },
+      "hospital": {
+        "title": "Console Hôpital",
+        "description": "Validez les demandes familiales, lancez des alertes par vagues et confirmez les dons via un code unique.",
+        "cta": "Accès établissement"
+      },
+      "admin": {
+        "title": "Portail Admin",
+        "description": "Vérifiez les établissements, consultez le journal d'audit immuable et gérez les paramètres pilotes.",
+        "cta": "Ouvrir l'administration"
+      }
+    },
+    "pillars": {
+      "privacy": {
+        "title": "Confidentialité stricte",
+        "body": "Aucun résultat de laboratoire stocké. Position approximative conservée en interne et jamais exposée."
+      },
+      "verified": {
+        "title": "Alertes vérifiées",
+        "body": "Seuls les hôpitaux et banques de sang validés peuvent déclencher des alertes d'urgence."
+      },
+      "waves": {
+        "title": "Vagues intelligentes",
+        "body": "Correspondance exacte d'abord (5 km), puis groupes compatibles élargis (15 km → 30 km)."
+      }
+    }
+  },
+  "placeholder": {
+    "branchLabel": "Branche dédiée",
+    "backHome": "Retour à l'accueil",
+    "donor": {
+      "title": "Espace Donneur",
+      "description": "Connexion par OTP téléphone, profil minimal, position approximative, alertes et suivi des dons."
+    },
+    "family": {
+      "title": "Demande & Suivi Familial",
+      "description": "Ticket vérifié par téléphone rattaché à un hôpital validé, avec lien de suivi privé."
+    },
+    "hospital": {
+      "title": "Console Hôpital / Banque de sang",
+      "description": "File d'approbation des tickets familiaux, création d'urgences et validation par code QR/PIN."
+    },
+    "admin": {
+      "title": "Portail d'administration",
+      "description": "Vérification des hôpitaux, journal d'audit immuable, villes pilotes et métriques agrégées."
+    }
+  },
+  "footer": {
+    "note": "Metsié-Maya · Architecture MVP prête pour le déploiement pilote à Yaoundé.",
+    "bilingual": "Français / English"
+  }
+}

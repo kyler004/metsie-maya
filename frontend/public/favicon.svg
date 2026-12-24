@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Metsié-Maya">
+  <rect width="64" height="64" rx="16" fill="#9F1239" />
+  <path
+    d="M32 13c0 0-16 17.5-16 28a16 16 0 0 0 32 0c0-10.5-16-28-16-28Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M32 29v16M24 37h16"
+    stroke="#9F1239"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+</svg>

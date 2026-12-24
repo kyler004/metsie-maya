@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "name": "Metsié-Maya",
+    "tagline": "Blood donor network · Cameroon",
+    "pilotBadge": "Pilot: Yaoundé"
+  },
+  "nav": {
+    "home": "Home",
+    "donor": "Donor",
+    "family": "Family",
+    "hospital": "Hospital",
+    "admin": "Admin",
+    "switchLanguage": "Switch language"
+  },
+  "home": {
+    "eyebrow": "Verified emergency coordination",
+    "title": "Connecting hospitals with compatible nearby donors.",
+    "subtitle": "Metsié-Maya replaces scattered phone trees with verified alerts matched by blood group and distance while protecting sensitive health data.",
+    "cards": {
+      "donor": {
+        "title": "Donor App",
+        "description": "Receive urgent local alerts, confirm your availability, and track your cooldown between donations.",
+        "cta": "Become a donor"
+      },
+      "family": {
+        "title": "Family Request",
+        "description": "Submit a request tied to a verified hospital. Staff approve every ticket before donors are alerted.",
+        "cta": "Submit a request"
+      },
+      "hospital": {
+        "title": "Hospital Console",
+        "description": "Review family tickets, trigger expanding alert waves, and check in donors using a one-time code.",
+        "cta": "Facility access"
+      },
+      "admin": {
+        "title": "Admin Portal",
+        "description": "Verify hospitals, inspect the immutable audit log, and manage pilot city settings.",
+        "cta": "Open admin"
+      }
+    },
+    "pillars": {
+      "privacy": {
+        "title": "Strict privacy",
+        "body": "Zero lab results stored. Approximate donor coordinates stay private and are never exposed."
+      },
+      "verified": {
+        "title": "Verified alerts only",
+        "body": "Only approved hospitals and blood banks can broadcast urgent requests."
+      },
+      "waves": {
+        "title": "Smart alert waves",
+        "body": "Exact ABO/Rh match first (5 km), then compatible groups across wider waves (15 km → 30 km)."
+      }
+    }
+  },
+  "placeholder": {
+    "branchLabel": "Dedicated branch",
+    "backHome": "Back to home",
+    "donor": {
+      "title": "Donor App",
+      "description": "Phone OTP sign-in, minimal profile, approximate pin, alert inbox, and donation history."
+    },
+    "family": {
+      "title": "Family Request & Tracker",
+      "description": "Phone-verified ticket routed to a verified hospital with a private status tracking link."
+    },
+    "hospital": {
+      "title": "Hospital / Blood Bank Console",
+      "description": "Family approval queue, urgent request creation, and one-time QR/PIN check-in."
+    },
+    "admin": {
+      "title": "Admin Portal",
+      "description": "Hospital verification, immutable audit-log viewer, pilot city config, and aggregate stats."
+    }
+  },
+  "footer": {
+    "note": "Metsié-Maya · MVP scaffold ready for the Yaoundé pilot rollout.",
+    "bilingual": "Français / English"
+  }
+}
