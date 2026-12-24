@@ -187,6 +187,22 @@ CSRF_COOKIE_SECURE = COOKIE_SECURE
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
+
+def parse_encryption_keys() -> dict[str, str]:
+    """Parse versioned AES-256-GCM keys from FIELD_ENCRYPTION_KEY_<VER> env vars."""
+    keys: dict[str, str] = {}
+    prefix = "FIELD_ENCRYPTION_KEY_"
+    for name, value in os.environ.items():
+        if not name.startswith(prefix) or name == "FIELD_ENCRYPTION_KEY_VERSION":
+            continue
+        version = name[len(prefix) :].lower()
+        if version and value.strip():
+            keys[version] = value.strip()
+    return keys
+
+
+AUTH_USER_MODEL = "accounts.User"
+
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": [
@@ -198,7 +214,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultCursorPagination",
     "PAGE_SIZE": 25,
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "apps.accounts.authentication.JWTAuthentication",
     ],
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
 }
@@ -212,11 +228,28 @@ SPECTACULAR_SETTINGS = {
     "VERSION": APP_VERSION,
     "SERVE_INCLUDE_SCHEMA": False,
     "OAS_VERSION": "3.1.0",
+    "ENUM_NAME_OVERRIDES": {
+        "LocaleEnum": "apps.accounts.models.LocaleChoice",
+    },
 }
 
-# Field-level encryption & notification placeholders (implemented in feature branches).
-FIELD_ENCRYPTION_KEY_VERSION = os.environ.get("FIELD_ENCRYPTION_KEY_VERSION", "v1")
+# Auth, JWT, OTP, MFA, and rotating refresh token settings.
+JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY") or SECRET_KEY
+JWT_ACCESS_TTL_SECONDS = int(os.environ.get("JWT_ACCESS_TTL_SECONDS", "900"))
+MFA_CHALLENGE_TTL_SECONDS = int(os.environ.get("MFA_CHALLENGE_TTL_SECONDS", "300"))
+FAMILY_SUBMIT_TTL_SECONDS = int(os.environ.get("FAMILY_SUBMIT_TTL_SECONDS", "900"))
+REFRESH_TOKEN_TTL_DAYS = int(os.environ.get("REFRESH_TOKEN_TTL_DAYS", "14"))
+REFRESH_GRACE_WINDOW_SECONDS = int(os.environ.get("REFRESH_GRACE_WINDOW_SECONDS", "15"))
+REFRESH_COOKIE_NAME = os.environ.get("REFRESH_COOKIE_NAME", "mm_refresh")
+OTP_TTL_SECONDS = int(os.environ.get("OTP_TTL_SECONDS", "300"))
+OTP_MAX_ATTEMPTS = int(os.environ.get("OTP_MAX_ATTEMPTS", "5"))
+
+# Field-level AES-256-GCM encryption & HMAC blind indexing.
+FIELD_ENCRYPTION_KEY_VERSION = os.environ.get("FIELD_ENCRYPTION_KEY_VERSION", "v1").lower()
+FIELD_ENCRYPTION_KEYS = parse_encryption_keys()
 BLIND_INDEX_PEPPER = os.environ.get("BLIND_INDEX_PEPPER", "")
+
+# Notification provider settings.
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
