@@ -2,9 +2,10 @@
 
 from django.conf import settings
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.accounts.urls import admin_urlpatterns, auth_urlpatterns
 from apps.core.views import api_status_view, health_live_view, health_ready_view, metrics_view
 
 urlpatterns = [
@@ -12,6 +13,8 @@ urlpatterns = [
     path("health/ready", health_ready_view, name="health-ready"),
     path("metrics", metrics_view, name="metrics"),
     path("api/v1/status/", api_status_view, name="api-status"),
+    path("api/v1/auth/", include(auth_urlpatterns)),
+    path("api/v1/admin/", include(admin_urlpatterns)),
     path("admin/", admin.site.urls),
 ]
 

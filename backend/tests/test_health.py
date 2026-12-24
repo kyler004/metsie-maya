@@ -112,8 +112,13 @@ def test_iter_chunks_bounds_and_output() -> None:
 
 
 def test_dev_and_prod_settings_import_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
+    import base64
+
     monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 64)
-    for mod in ("config.settings.dev", "config.settings.prod"):
+    monkeypatch.setenv("FIELD_ENCRYPTION_KEY_VERSION", "v1")
+    monkeypatch.setenv("FIELD_ENCRYPTION_KEY_V1", base64.b64encode(b"k" * 32).decode("ascii"))
+    monkeypatch.setenv("BLIND_INDEX_PEPPER", base64.b64encode(b"p" * 32).decode("ascii"))
+    for mod in ("config.settings.base", "config.settings.dev", "config.settings.prod"):
         sys.modules.pop(mod, None)
     dev = importlib.import_module("config.settings.dev")
     assert dev.DEBUG is True
