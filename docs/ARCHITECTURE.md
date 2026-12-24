@@ -78,6 +78,13 @@ To minimize moving parts in MVP, **PostgreSQL + PostGIS** is the single stateful
 - `SecretKeyProvider` seam: environment-injected versioned master key → **KMS / Vault** envelope encryption.
 - `SMSProvider` seam: `ConsoleSMSProvider` / `MockSMSProvider` → **Africa's Talking / Twilio / Orange Cameroun SMS**.
 
+### 2.3 Connection Pool Budget & Server-Side Timeouts
+PostgreSQL defaults to `max_connections = 100`. Size every tier conservatively so deploys and spikes stay well below the ceiling:
+- **Multi-replica target:** `(2 API replicas × 2 Gunicorn workers × 2 threads = 8 max active DB conns) + (2 Procrastinate workers × 2 concurrency + 2 listener conns = 6) = 14 connections` (leaving > 80% headroom for migrations, admin sessions, and horizontal scale-up).
+- **PgBouncer readiness:** Set `DB_PGBOUNCER_MODE=true` when introducing transaction pooling (forces `CONN_MAX_AGE=0` and `DISABLE_SERVER_SIDE_CURSORS=True`; never rely on session-level advisory locks on HTTP paths).
+- **Server-side guardrails (configured in `config/settings/base.py`):** `connect_timeout=5s`, `statement_timeout=10s`, `lock_timeout=5s`, and `idle_in_transaction_session_timeout=15s`.
+- **Observability:** Gunicorn recycles workers (`max_requests=1000`, jitter `100`). Prometheus-format metrics are exposed at `GET /metrics` (guarded by `METRICS_TOKEN` bearer auth outside `DEBUG=True`) with bounded route-pattern labels.
+
 ---
 
 ## 3. System Architecture
@@ -281,7 +288,7 @@ Wave 1 targets **exact isogroup** donors first; Wave 2+ widens to all **medicall
 Every wave queries candidates **solely inside PostgreSQL/PostGIS** (zero Python O(N × M) matching loops):
 1. Filter donors in `request.city_id` with `is_available = TRUE`, `blood_group = ANY(%s)`, `next_eligible_at <= CURRENT_DATE` (or `NULL`), and `(daily_alert_window_date < CURRENT_DATE OR daily_alert_count < city.daily_alert_cap)`.
 2. Exclude donors who already have a `donation_alerts` row for `request_id` (`NOT EXISTS`).
-3. Spatial match using `ST_DWithin` on `geography(Point, 4326)` in meters against **either** `location_home` or `location_work` so both GiST partial indexes are used (`BitmapOr` plan).
+3. Spatial match using `ST_DWithin` on `geography(Point, 4326)` in meters. Prefer a **`UNION` of two independent GiST-backed branches** (one on `location_home`, one on `location_work`) rather than a single `OR` predicate — our 25,000-row PostGIS benchmark showed `OR` can steer PostgreSQL onto the composite B-tree index with `ST_DWithin` as a post-filter (`rows=1` mis-estimate), whereas `UNION` / `<->` KNN cleanly preserves partial GiST index scans at 100× scale.
 4. Order nearest-first (`ST_Distance`), cap candidate batch per wave (e.g., max `200` alerts for Wave 1 scaled by `target_pledge_count`, preventing mass SMS blasts in dense hubs), insert `donation_alerts` in chunks of **500 rows** with `ON CONFLICT (request_id, donor_id) DO NOTHING`, and atomically update `donor_profiles.daily_alert_count` inside the same short transaction.
 5. **Never hold a DB transaction open during external Push/SMS HTTP calls.** Commit alert rows as `PENDING`, then dispatch outside the transaction with strict timeouts (connect `3s`, read `8s`), jittered retries, and delivery status updates.
 

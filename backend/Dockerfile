@@ -7,27 +7,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      binutils \
       curl \
-      gdal-bin \
-      libgdal-dev \
-      libgeos-dev \
-      libproj-dev \
-      proj-bin \
+      libgdal32 \
+      libgeos-c1v5 \
       libpq5 \
-    && rm -rf /var/lib/apt/lists/*
+      libproj25 \
+      proj-data \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /usr/sbin/nologin --uid 10001 appuser
 
 COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+COPY --chown=appuser:appuser pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project \
+    && chown -R appuser:appuser /app/.venv
 
-COPY . .
-
-RUN useradd --create-home --shell /usr/sbin/nologin --uid 10001 appuser \
-    && chown -R appuser:appuser /app
+COPY --chown=appuser:appuser . .
 
 USER appuser
 
@@ -36,4 +33,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -fsS http://127.0.0.1:8000/health/live || exit 1
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "2", "--timeout", "30", "--access-logfile", "-", "--error-logfile", "-"]
+CMD ["gunicorn", "-c", "config/gunicorn.conf.py", "config.wsgi:application"]

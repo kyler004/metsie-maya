@@ -7,6 +7,15 @@ on:
     branches: [main]
 
 jobs:
+  scalability-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run static scalability audit
+        run: python3 scripts/audit_scalability.py
+      - name: Validate Compose files
+        run: docker compose -f docker-compose.yml -f docker-compose.scale.yml config --quiet
+
   backend:
     runs-on: ubuntu-latest
     defaults:

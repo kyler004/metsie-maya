@@ -10,6 +10,7 @@ services:
     volumes:
       - postgis_data:/var/lib/postgresql/data
     mem_limit: 512m
+    stop_grace_period: 30s
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-metsie_maya} -d ${POSTGRES_DB:-metsie_maya}"]
       interval: 5s
@@ -26,6 +27,7 @@ services:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
       DATABASE_URL: ${DATABASE_URL:-postgis://metsie_maya:change-me-local-db-password@db:5432/metsie_maya}
     command: ["python", "manage.py", "migrate", "--noinput"]
+    mem_limit: 256m
     depends_on:
       db:
         condition: service_healthy
@@ -43,6 +45,8 @@ services:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,api}
     ports:
       - "127.0.0.1:8000:8000"
+    mem_limit: 512m
+    stop_grace_period: 30s
     depends_on:
       db:
         condition: service_healthy
@@ -59,7 +63,23 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
       DATABASE_URL: ${DATABASE_URL:-postgis://metsie_maya:change-me-local-db-password@db:5432/metsie_maya}
-    command: ["python", "manage.py", "procrastinate", "worker", "--concurrency", "2"]
+    command:
+      [
+        "python",
+        "manage.py",
+        "procrastinate",
+        "worker",
+        "--concurrency",
+        "2",
+        "--shutdown-graceful-timeout",
+        "25",
+        "--fetch-job-polling-interval",
+        "5",
+        "--delete-jobs",
+        "successful",
+      ]
+    mem_limit: 384m
+    stop_grace_period: 30s
     healthcheck:
       disable: true
     depends_on:
@@ -77,6 +97,7 @@ services:
         VITE_DEFAULT_LOCALE: ${VITE_DEFAULT_LOCALE:-fr}
     ports:
       - "127.0.0.1:8080:8080"
+    mem_limit: 128m
     depends_on:
       api:
         condition: service_healthy

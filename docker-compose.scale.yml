@@ -1,0 +1,14 @@
+# Multi-replica verification override:
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up --build -d
+# Removes direct host port binding from `api` so Nginx load-balances across >= 2 replicas.
+services:
+  api:
+    ports: !reset []
+    environment:
+      EXPOSE_REPLICA_ID: "true"
+    deploy:
+      replicas: 2
+
+  worker:
+    deploy:
+      replicas: 2
