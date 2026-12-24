@@ -1,11 +1,19 @@
-"""Scaffold smoke tests for health probes, correlation IDs, and API status."""
+"""Scaffold smoke & scalability foundation tests."""
 
 from __future__ import annotations
 
+import importlib
+import sys
 from unittest.mock import MagicMock, patch
 
+import pytest
+from django.core.exceptions import ImproperlyConfigured
 from django.db import DatabaseError
-from django.test import Client
+from django.test import Client, override_settings
+
+from apps.core.db import iter_chunks
+from apps.core.metrics import reset_metrics
+from apps.core.pagination import DefaultCursorPagination
 
 
 def test_health_live_returns_ok_and_correlation_id() -> None:
@@ -56,3 +64,68 @@ def test_api_status_returns_pilot_metadata() -> None:
     assert data["pilot_city"] == "yaounde"
     assert data["supported_locales"] == ["fr", "en"]
     assert data["timezone"] == "Africa/Douala"
+
+
+@override_settings(DATA_UPLOAD_MAX_MEMORY_SIZE=128)
+def test_max_body_size_rejects_oversized_payload_early() -> None:
+    response = Client().post(
+        "/api/v1/status/",
+        data='{"x": "' + ("a" * 256) + '"}',
+        content_type="application/json",
+    )
+    assert response.status_code == 413
+    assert response.json()["code"] == "payload_too_large"
+    assert "request_id" in response.json()
+
+
+@override_settings(DEBUG=False, METRICS_TOKEN="")
+def test_metrics_forbidden_outside_debug_without_token() -> None:
+    assert Client().get("/metrics").status_code == 403
+
+
+@override_settings(DEBUG=False, METRICS_TOKEN="secret-metrics-token")
+def test_metrics_allows_valid_bearer_token_and_records_routes() -> None:
+    reset_metrics()
+    c = Client()
+    c.get("/api/v1/status/")
+    assert c.get("/metrics").status_code == 403
+    resp = c.get("/metrics", HTTP_AUTHORIZATION="Bearer secret-metrics-token")
+    assert resp.status_code == 200
+    body = resp.content.decode("utf-8")
+    assert "metsie_http_requests_total" in body
+    assert 'route="api/v1/status/"' in body
+
+
+def test_cursor_pagination_has_deterministic_tie_breaker() -> None:
+    pager = DefaultCursorPagination()
+    assert pager.page_size == 25
+    assert pager.max_page_size == 100
+    assert pager.ordering == ("-created_at", "-id")
+
+
+def test_iter_chunks_bounds_and_output() -> None:
+    assert list(iter_chunks(range(5), size=2)) == [[0, 1], [2, 3], [4]]
+    with pytest.raises(ValueError):
+        list(iter_chunks(range(5), size=0))
+    with pytest.raises(ValueError):
+        list(iter_chunks(range(5), size=1001))
+
+
+def test_dev_and_prod_settings_import_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 64)
+    for mod in ("config.settings.dev", "config.settings.prod"):
+        sys.modules.pop(mod, None)
+    dev = importlib.import_module("config.settings.dev")
+    assert dev.DEBUG is True
+    assert isinstance(dev.ALLOWED_HOSTS, list)
+
+    prod = importlib.import_module("config.settings.prod")
+    assert prod.DEBUG is False
+    assert prod.COOKIE_SECURE is True
+    assert prod.EXPOSE_REPLICA_ID is False
+
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "change-me-weak")
+    sys.modules.pop("config.settings.prod", None)
+    sys.modules.pop("config.settings.base", None)
+    with pytest.raises(ImproperlyConfigured):
+        importlib.import_module("config.settings.prod")

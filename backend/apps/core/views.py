@@ -1,12 +1,15 @@
-"""Health probes and lightweight API status endpoint."""
+"""Health probes, gated Prometheus metrics, and lightweight API status endpoint."""
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
+import socket
 
 from django.conf import settings
-from django.db import DatabaseError, connection
-from django.http import JsonResponse
+from django.db import DatabaseError, OperationalError, connection
+from django.http import HttpResponse, JsonResponse
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
@@ -14,7 +17,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.core.metrics import record_readiness_check, render_prometheus
+
 logger = logging.getLogger(__name__)
+_REPLICA_TAG = hashlib.sha256(socket.gethostname().encode("utf-8")).hexdigest()[:8]
 
 
 class ApiStatusSerializer(serializers.Serializer):
@@ -27,7 +33,10 @@ class ApiStatusSerializer(serializers.Serializer):
 
 def health_live_view(_request) -> JsonResponse:
     """Process liveness probe (no database dependency)."""
-    return JsonResponse({"status": "ok"}, status=200)
+    payload: dict[str, str] = {"status": "ok"}
+    if settings.EXPOSE_REPLICA_ID:
+        payload["replica"] = _REPLICA_TAG
+    return JsonResponse(payload, status=200)
 
 
 def health_ready_view(_request) -> JsonResponse:
@@ -36,20 +45,40 @@ def health_ready_view(_request) -> JsonResponse:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1, PostGIS_Version();")
             row = cursor.fetchone()
-    except DatabaseError:
+    except (DatabaseError, OperationalError):
+        record_readiness_check("unavailable")
         logger.warning("Readiness probe failed: database/PostGIS unavailable")
         return JsonResponse(
             {"status": "unavailable", "checks": {"database": "error"}},
             status=503,
         )
 
+    record_readiness_check("ready")
     postgis_version = row[1] if row and len(row) > 1 else "unknown"
-    return JsonResponse(
-        {
-            "status": "ready",
-            "checks": {"database": "ok", "postgis": postgis_version},
-        },
+    payload: dict[str, object] = {
+        "status": "ready",
+        "checks": {"database": "ok", "postgis": postgis_version},
+    }
+    if settings.EXPOSE_REPLICA_ID:
+        payload["replica"] = _REPLICA_TAG
+    return JsonResponse(payload, status=200)
+
+
+def metrics_view(request) -> HttpResponse:
+    """Prometheus text exposition guarded by METRICS_TOKEN outside DEBUG mode."""
+    token = settings.METRICS_TOKEN
+    if token:
+        auth = request.headers.get("Authorization", "")
+        expected = f"Bearer {token}"
+        if not hmac.compare_digest(auth, expected):
+            return HttpResponse("Forbidden", status=403)
+    elif not settings.DEBUG:
+        return HttpResponse("Forbidden", status=403)
+
+    return HttpResponse(
+        render_prometheus(),
         status=200,
+        content_type="text/plain; version=0.0.4; charset=utf-8",
     )
 
 
@@ -65,4 +94,7 @@ def api_status_view(_request: Request) -> Response:
         "supported_locales": [code for code, _label in settings.LANGUAGES],
         "timezone": settings.TIME_ZONE,
     }
-    return Response(payload)
+    response = Response(payload)
+    if settings.EXPOSE_REPLICA_ID:
+        response["X-Replica-Id"] = _REPLICA_TAG
+    return response

@@ -9,21 +9,21 @@ from urllib.parse import unquote, urlparse
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
-def _env_bool(name: str, default: bool = False) -> bool:
+def env_bool(name: str, default: bool = False) -> bool:
     raw = os.environ.get(name)
     if raw is None:
         return default
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _env_list(name: str, default: list[str] | None = None) -> list[str]:
+def env_list(name: str, default: list[str] | None = None) -> list[str]:
     raw = os.environ.get(name, "")
     if not raw.strip():
         return list(default or [])
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-def _parse_database_url(url: str) -> dict[str, object]:
+def parse_database_url(url: str) -> dict[str, object]:
     parsed = urlparse(url)
     engine_map = {
         "postgis": "django.contrib.gis.db.backends.postgis",
@@ -33,6 +33,22 @@ def _parse_database_url(url: str) -> dict[str, object]:
     engine = engine_map.get(parsed.scheme)
     if engine is None:
         raise ValueError(f"Unsupported DATABASE_URL scheme: {parsed.scheme!r}")
+
+    connect_timeout = int(os.environ.get("DB_CONNECT_TIMEOUT", "5"))
+    statement_timeout_ms = int(os.environ.get("DB_STATEMENT_TIMEOUT_MS", "10000"))
+    lock_timeout_ms = int(os.environ.get("DB_LOCK_TIMEOUT_MS", "5000"))
+    idle_tx_timeout_ms = int(os.environ.get("DB_IDLE_TX_TIMEOUT_MS", "15000"))
+    pgbouncer_mode = env_bool("DB_PGBOUNCER_MODE", default=False)
+
+    db_options = {
+        "connect_timeout": connect_timeout,
+        "options": (
+            f"-c statement_timeout={statement_timeout_ms} "
+            f"-c lock_timeout={lock_timeout_ms} "
+            f"-c idle_in_transaction_session_timeout={idle_tx_timeout_ms}"
+        ),
+    }
+
     return {
         "ENGINE": engine,
         "NAME": unquote(parsed.path.lstrip("/")),
@@ -40,19 +56,25 @@ def _parse_database_url(url: str) -> dict[str, object]:
         "PASSWORD": unquote(parsed.password or ""),
         "HOST": parsed.hostname or "localhost",
         "PORT": str(parsed.port or 5432),
-        "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+        # When running behind PgBouncer transaction pooling, keep CONN_MAX_AGE=0
+        # and disable server-side cursors so connections recycle safely.
+        "CONN_MAX_AGE": 0 if pgbouncer_mode else int(os.environ.get("DB_CONN_MAX_AGE", "60")),
         "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": pgbouncer_mode,
+        "OPTIONS": db_options,
     }
 
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
-DEBUG = _env_bool("DEBUG", default=False)
-ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+DEBUG = env_bool("DEBUG", default=False)
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 DEFAULT_PILOT_CITY = os.environ.get("DEFAULT_PILOT_CITY", "yaounde")
 APP_VERSION = "0.1.0"
-ENABLE_API_DOCS = _env_bool("ENABLE_API_DOCS", default=False)
-COOKIE_SECURE = _env_bool("COOKIE_SECURE", default=True)
+ENABLE_API_DOCS = env_bool("ENABLE_API_DOCS", default=False)
+COOKIE_SECURE = env_bool("COOKIE_SECURE", default=True)
+EXPOSE_REPLICA_ID = env_bool("EXPOSE_REPLICA_ID", default=False)
+METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 
 # Explicit request body ceiling aligned with reverse proxy (1 MB).
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
@@ -83,6 +105,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "apps.core.middleware.CorrelationIdMiddleware",
+    "apps.core.middleware.RequestMetricsMiddleware",
+    "apps.core.middleware.MaxBodySizeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -119,7 +143,7 @@ DATABASE_URL = os.environ.get(
     "postgis://metsie_maya:metsie_maya@db:5432/metsie_maya",
 )
 DATABASES = {
-    "default": _parse_database_url(DATABASE_URL),
+    "default": parse_database_url(DATABASE_URL),
 }
 
 PASSWORD_HASHERS = [
@@ -151,9 +175,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CORS_ALLOWED_ORIGINS = _env_list("CORS_ALLOWED_ORIGINS")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = True
-CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
