@@ -124,16 +124,29 @@ class Command(BaseCommand):
         parser.add_argument(
             "--force",
             action="store_true",
-            help="Allow --with-demo-accounts when DEBUG=False (dev/staging only).",
+            help="Allow --with-demo-accounts or --synthetic-donors when DEBUG=False.",
+        )
+        parser.add_argument(
+            "--synthetic-donors",
+            type=int,
+            default=0,
+            help="Idempotently seed N synthetic Yaoundé donors across neighborhoods (chunked).",
         )
 
     @transaction.atomic
     def handle(self, *args, **options) -> None:
         with_demo_accounts = bool(options["with_demo_accounts"])
+        synthetic_donors = int(options["synthetic_donors"] or 0)
         force = bool(options["force"])
 
-        if with_demo_accounts and not settings.DEBUG and not force:
-            raise CommandError("Refusing to create demo accounts when DEBUG=False without --force.")
+        if synthetic_donors < 0:
+            raise CommandError("--synthetic-donors must be >= 0.")
+
+        if (with_demo_accounts or synthetic_donors > 0) and not settings.DEBUG and not force:
+            raise CommandError(
+                "Refusing to create demo accounts or synthetic donors when "
+                "DEBUG=False without --force."
+            )
 
         cities_by_slug: dict[str, City] = {}
         for item in SYNTHETIC_CITIES:
@@ -209,3 +222,127 @@ class Command(BaseCommand):
                     "Demo accounts ensured (admin@metsie-maya.local, staff.hcy@metsie-maya.local)."
                 )
             )
+
+        if synthetic_donors > 0:
+            self._seed_synthetic_donors(yaounde, synthetic_donors)
+
+    def _seed_synthetic_donors(self, city: City, count: int) -> None:
+        import random
+        from datetime import UTC, datetime, timedelta
+
+        from apps.core.crypto import encrypt_value
+        from apps.core.db import iter_chunks
+        from apps.donors.eligibility import compute_next_eligible_at, local_today
+        from apps.donors.geo import snapped_point
+        from apps.donors.models import BloodGroup, BloodGroupStatus, DonorProfile, SexForCooldown
+
+        rng = random.Random(20261226)  # noqa: S311 — deterministic synthetic dev fixtures only
+        neighborhoods = [
+            (3.8685, 11.5110),  # Mfoundi / Central
+            (3.8915, 11.5128),  # Bastos
+            (3.8390, 11.4865),  # Biyem-Assi
+            (3.8732, 11.5405),  # Essos
+            (3.8445, 11.4712),  # Mendong
+            (3.8992, 11.5472),  # Ngousso
+        ]
+        groups = [
+            BloodGroup.O_POS,
+            BloodGroup.A_POS,
+            BloodGroup.B_POS,
+            BloodGroup.O_NEG,
+            BloodGroup.A_NEG,
+            BloodGroup.B_NEG,
+            BloodGroup.AB_POS,
+            BloodGroup.AB_NEG,
+            BloodGroup.UNKNOWN,
+        ]
+        weights = [38, 24, 20, 4, 3, 2, 4, 1, 4]
+        today = local_today(city)
+        now = datetime.now(tz=UTC)
+
+        phones = [f"+237655{idx:06d}" for idx in range(1, count + 1)]
+        created_count = 0
+        for phone_batch in iter_chunks(phones):
+            bidx_map = {p: blind_index(p, purpose="phone") for p in phone_batch}
+            existing_bidx = set(
+                User.objects.filter(phone_bidx__in=list(bidx_map.values())).values_list(
+                    "phone_bidx", flat=True
+                )
+            )
+            users_to_create: list[User] = []
+            for p in phone_batch:
+                bidx = bidx_map[p]
+                if bidx in existing_bidx:
+                    continue
+                u = User(
+                    role=UserRole.DONOR,
+                    display_name=f"Synth Donor {p[-4:]}",
+                    preferred_locale="fr" if rng.random() < 0.7 else "en",
+                    phone_enc=encrypt_value(p, aad="users.phone"),
+                    phone_bidx=bidx,
+                    is_staff=False,
+                    is_superuser=False,
+                )
+                u.set_unusable_password()
+                users_to_create.append(u)
+
+            if not users_to_create:
+                continue
+
+            created_users = User.objects.bulk_create(users_to_create)
+            profiles: list[DonorProfile] = []
+            for u in created_users:
+                base_lat, base_lng = rng.choice(neighborhoods)
+                home_pt = snapped_point(
+                    base_lat + rng.gauss(0, 0.015),
+                    base_lng + rng.gauss(0, 0.015),
+                )
+                work_pt = None
+                if rng.random() < 0.4:
+                    w_lat, w_lng = rng.choice(neighborhoods)
+                    work_pt = snapped_point(
+                        w_lat + rng.gauss(0, 0.01),
+                        w_lng + rng.gauss(0, 0.01),
+                    )
+                bg = rng.choices(groups, weights=weights, k=1)[0]
+                sex = rng.choice(
+                    [SexForCooldown.MALE, SexForCooldown.FEMALE, SexForCooldown.UNSPECIFIED]
+                )
+                last_donation = (
+                    today - timedelta(days=rng.randint(15, 220)) if rng.random() < 0.5 else None
+                )
+                next_elig = compute_next_eligible_at(
+                    last_donation_at=last_donation,
+                    eligible_after=None,
+                    sex_for_cooldown=sex,
+                    custom_cooldown_days=None,
+                    city=city,
+                )
+                profiles.append(
+                    DonorProfile(
+                        user=u,
+                        city=city,
+                        blood_group=bg,
+                        blood_group_status=BloodGroupStatus.SELF_DECLARED,
+                        sex_for_cooldown=sex,
+                        last_donation_at=last_donation,
+                        next_eligible_at=next_elig,
+                        is_available=rng.random() < 0.75,
+                        location_home=home_pt,
+                        location_work=work_pt,
+                        location_updated_at=now,
+                        push_opt_in=rng.random() < 0.6,
+                        sms_opt_in=True,
+                        consent_version="1.0",
+                        consented_at=now,
+                    )
+                )
+            DonorProfile.objects.bulk_create(profiles)
+            created_count += len(profiles)
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Synthetic Yaoundé donors ensured "
+                f"(created {created_count} new, requested {count})."
+            )
+        )

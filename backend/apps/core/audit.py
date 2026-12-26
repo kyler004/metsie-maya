@@ -29,6 +29,9 @@ ALLOWED_METADATA_KEYS = frozenset(
         "facility_type",
         "previous_status",
         "is_active",
+        "is_available",
+        "has_work_pin",
+        "consent_version",
     }
 )
 
