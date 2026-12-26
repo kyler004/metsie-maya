@@ -25,6 +25,10 @@ ALLOWED_METADATA_KEYS = frozenset(
         "urgency",
         "blood_group",
         "count",
+        "city_slug",
+        "facility_type",
+        "previous_status",
+        "is_active",
     }
 )
 

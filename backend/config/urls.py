@@ -6,6 +6,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.accounts.urls import admin_urlpatterns, auth_urlpatterns
+from apps.cities.urls import cities_admin_urlpatterns, cities_public_urlpatterns
 from apps.core.views import api_status_view, health_live_view, health_ready_view, metrics_view
 
 urlpatterns = [
@@ -14,7 +15,9 @@ urlpatterns = [
     path("metrics", metrics_view, name="metrics"),
     path("api/v1/status/", api_status_view, name="api-status"),
     path("api/v1/auth/", include(auth_urlpatterns)),
+    path("api/v1/cities/", include(cities_public_urlpatterns)),
     path("api/v1/admin/", include(admin_urlpatterns)),
+    path("api/v1/admin/", include(cities_admin_urlpatterns)),
     path("admin/", admin.site.urls),
 ]
 

@@ -9,15 +9,36 @@ from datetime import UTC, datetime, timedelta
 import pyotp
 import pytest
 from django.conf import settings
+from django.contrib.gis.geos import Point
 from rest_framework.test import APIClient
 
 from apps.accounts.models import OtpChallenge, RefreshToken, User, UserRole
+from apps.cities.models import City, FacilityType, Hospital, HospitalStatus
 from apps.core.models import AuditLog
 from apps.notifications.sms import get_in_memory_sms_outbox
 
 pytestmark = pytest.mark.django_db
 
 _CODE_RE = re.compile(r"\b(\d{6})\b")
+
+
+def _make_hospital(name: str = "Test Hospital") -> Hospital:
+    city, _ = City.objects.get_or_create(
+        slug="yaounde",
+        defaults={
+            "name_fr": "Yaoundé",
+            "name_en": "Yaoundé",
+            "center_point": Point(11.5167, 3.8667, srid=4326),
+        },
+    )
+    return Hospital.objects.create(
+        city=city,
+        name=f"{name} {uuid.uuid4().hex[:6]}",
+        facility_type=FacilityType.HOSPITAL,
+        status=HospitalStatus.VERIFIED,
+        address_text="Mfoundi, Yaoundé",
+        location=Point(11.5110, 3.8685, srid=4326),
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -147,7 +168,7 @@ def test_otp_request_rate_limit_blocks_fourth_send() -> None:
 
 
 def test_staff_login_lockout_and_mfa_flow() -> None:
-    hospital_id = uuid.uuid4()
+    hospital_id = _make_hospital("HCY MFA").id
     User.objects.create_staff_user(
         email="nurse@hcy.cm",
         password="StrongPassword123!",
@@ -206,7 +227,7 @@ def test_staff_login_locks_after_five_failed_attempts() -> None:
         email="doc@hcy.cm",
         password="CorrectPassword123!",
         role=UserRole.HOSPITAL_STAFF,
-        hospital_id=uuid.uuid4(),
+        hospital_id=_make_hospital("HCY Lockout").id,
     )
     client = APIClient()
     for _ in range(5):
@@ -295,7 +316,7 @@ def test_admin_audit_logs_rbac_and_cursor_pagination() -> None:
         email="staff@hcy.cm",
         password="StaffPassword123!",
         role=UserRole.HOSPITAL_STAFF,
-        hospital_id=uuid.uuid4(),
+        hospital_id=_make_hospital("HCY Audit").id,
     )
     donor = User.objects.create_donor(phone="+237699887766")
 

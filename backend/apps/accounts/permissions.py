@@ -35,3 +35,15 @@ class IsPlatformAdmin(_HasRole):
 
 class IsStaffOrAdmin(_HasRole):
     allowed_roles = frozenset({UserRole.HOSPITAL_STAFF, UserRole.PLATFORM_ADMIN})
+
+
+class IsVerifiedHospitalStaff(IsHospitalStaff):
+    """Requires HOSPITAL_STAFF linked to an actively VERIFIED hospital."""
+
+    def has_permission(self, request, view) -> bool:
+        if not super().has_permission(request, view):
+            return False
+        from apps.cities.models import HospitalStatus
+
+        hospital = getattr(request.user, "hospital", None)
+        return hospital is not None and hospital.status == HospitalStatus.VERIFIED

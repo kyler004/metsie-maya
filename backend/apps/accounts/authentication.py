@@ -39,7 +39,11 @@ class JWTAuthentication(BaseAuthentication):
         except ValueError as exc:
             raise AuthenticationFailed("Invalid token subject.", code="invalid_token") from exc
 
-        user = User.objects.filter(id=user_id, is_active=True, deleted_at__isnull=True).first()
+        user = (
+            User.objects.select_related("hospital")
+            .filter(id=user_id, is_active=True, deleted_at__isnull=True)
+            .first()
+        )
         if user is None:
             raise AuthenticationFailed("User account not available.", code="user_inactive")
 

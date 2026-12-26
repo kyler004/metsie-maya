@@ -1,4 +1,4 @@
-.PHONY: help up up-scale down logs migrate schema lint audit verify-scale test test-backend test-frontend
+.PHONY: help up up-scale down logs migrate seed schema lint audit verify-scale test test-backend test-frontend
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -17,6 +17,9 @@ logs: ## Follow Compose logs
 
 migrate: ## Run Django migrations (includes Procrastinate schema)
 	docker compose run --rm migrate
+
+seed: ## Idempotently seed synthetic Yaoundé pilot cities and hospitals
+	docker compose exec api python manage.py seed_yaounde
 
 schema: ## Export OpenAPI 3.1 schema and regenerate frontend TypeScript API types
 	docker compose exec api python manage.py spectacular --file /tmp/openapi.yml --validate
