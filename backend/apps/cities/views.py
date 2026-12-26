@@ -102,7 +102,19 @@ class AdminSummaryView(APIView):
             users_donors=Count("id", filter=Q(role=UserRole.DONOR)),
             users_hospital_staff=Count("id", filter=Q(role=UserRole.HOSPITAL_STAFF)),
         )
-        payload = {**city_stats, **hospital_stats, **user_stats}
+        from apps.donors.models import BloodGroup, DonorProfile
+
+        donors_available = (
+            DonorProfile.objects.filter(is_available=True)
+            .exclude(blood_group=BloodGroup.UNKNOWN)
+            .count()
+        )
+        payload = {
+            **city_stats,
+            **hospital_stats,
+            **user_stats,
+            "donors_available": donors_available,
+        }
         return Response(payload, status=status.HTTP_200_OK)
 
 

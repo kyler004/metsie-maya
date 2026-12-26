@@ -231,3 +231,4 @@ class AdminSummarySerializer(serializers.Serializer):
     hospitals_suspended = serializers.IntegerField()
     users_donors = serializers.IntegerField()
     users_hospital_staff = serializers.IntegerField()
+    donors_available = serializers.IntegerField()
