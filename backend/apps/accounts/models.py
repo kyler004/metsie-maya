@@ -112,11 +112,7 @@ class UserManager(BaseUserManager["User"]):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Unified user table for donors, hospital staff, and platform admins.
-
-    Note: `hospital_id` is stored as a UUID on `feat/core-security-auth`; the
-    `feat/cities-hospitals` branch promotes it to a ForeignKey to `cities.Hospital`.
-    """
+    """Unified user table for donors, hospital staff, and platform admins."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     role = models.CharField(
@@ -124,7 +120,14 @@ class User(AbstractBaseUser, PermissionsMixin):
         choices=UserRole.choices,
         default=UserRole.DONOR,
     )
-    hospital_id = models.UUIDField(null=True, blank=True)
+    hospital = models.ForeignKey(
+        "cities.Hospital",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="staff_users",
+        db_index=False,
+    )
     display_name = models.CharField(max_length=120, blank=True, default="")
     phone_enc = models.TextField(null=True, blank=True)
     phone_bidx = models.CharField(max_length=64, null=True, blank=True)
@@ -158,14 +161,14 @@ class User(AbstractBaseUser, PermissionsMixin):
             ),
             models.CheckConstraint(
                 condition=(
-                    Q(role=UserRole.HOSPITAL_STAFF, hospital_id__isnull=False)
+                    Q(role=UserRole.HOSPITAL_STAFF, hospital__isnull=False)
                     | ~Q(role=UserRole.HOSPITAL_STAFF)
                 ),
                 name="ck_users_hospital_staff_requires_hospital_id",
             ),
         ]
         indexes = [
-            models.Index(fields=["hospital_id", "role"], name="idx_users_hospital_role"),
+            models.Index(fields=["hospital", "role"], name="idx_users_hospital_role"),
         ]
 
     def set_phone(self, raw_phone: str) -> None:

@@ -21,8 +21,11 @@ def api_exception_handler(exc: Exception, context: dict) -> Response | None:
         message = "Request validation failed."
         details = data if isinstance(data, dict) else {"errors": data}
 
+    raw_code = exc.get_codes() if hasattr(exc, "get_codes") else None
+    code = raw_code if isinstance(raw_code, str) else getattr(exc, "default_code", "error")
+
     response.data = {
-        "code": getattr(exc, "default_code", "error"),
+        "code": code,
         "message": message,
         "details": details,
         "request_id": get_correlation_id(),
