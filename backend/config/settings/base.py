@@ -234,6 +234,11 @@ SPECTACULAR_SETTINGS = {
         "RequestStatusEnum": "apps.requests.models.RequestStatus",
         "PledgeStatusEnum": "apps.requests.models.PledgeStatus",
         "RequiredBloodGroupEnum": "apps.requests.models.RequiredBloodGroup",
+        "WaveStatusEnum": "apps.matching.models.WaveStatus",
+        "MatchModeEnum": "apps.matching.models.MatchMode",
+        "AlertChannelEnum": "apps.matching.models.AlertChannel",
+        "DeliveryStatusEnum": "apps.matching.models.DeliveryStatus",
+        "AlertResponseEnum": "apps.matching.models.AlertResponse",
     },
 }
 
