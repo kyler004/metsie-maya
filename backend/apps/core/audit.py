@@ -32,6 +32,10 @@ ALLOWED_METADATA_KEYS = frozenset(
         "is_available",
         "has_work_pin",
         "consent_version",
+        "source",
+        "pledge_count",
+        "extend_hours",
+        "verified_blood_group",
     }
 )
 

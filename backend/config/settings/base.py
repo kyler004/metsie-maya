@@ -230,6 +230,10 @@ SPECTACULAR_SETTINGS = {
     "OAS_VERSION": "3.1.0",
     "ENUM_NAME_OVERRIDES": {
         "LocaleEnum": "apps.accounts.models.LocaleChoice",
+        "HospitalStatusEnum": "apps.cities.models.HospitalStatus",
+        "RequestStatusEnum": "apps.requests.models.RequestStatus",
+        "PledgeStatusEnum": "apps.requests.models.PledgeStatus",
+        "RequiredBloodGroupEnum": "apps.requests.models.RequiredBloodGroup",
     },
 }
 

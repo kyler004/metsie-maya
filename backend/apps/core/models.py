@@ -70,3 +70,31 @@ class AuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.action} ({self.created_at.isoformat()})"
+
+
+class IdempotencyRecord(models.Model):
+    """Encrypted 24h idempotency response cache for retry-prone mobile write endpoints."""
+
+    id = models.BigAutoField(primary_key=True)
+    scope = models.CharField(max_length=128)
+    key_hash = models.CharField(max_length=64)
+    request_hash = models.CharField(max_length=64)
+    response_status = models.PositiveSmallIntegerField()
+    response_body_enc = models.TextField()
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "idempotency_records"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["scope", "key_hash"],
+                name="uq_idempotency_scope_key_hash",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["expires_at"], name="idx_idempotency_expires_at"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.scope}:{self.key_hash[:8]} ({self.response_status})"

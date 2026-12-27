@@ -5,6 +5,7 @@
 ## Documentation
 
 - [Architecture Specification](docs/ARCHITECTURE.md) — product scope, scale contract, PostGIS domain schema, ABO/Rh expanding-wave engine, security & privacy governance, API contract, and delivery verification gates.
+- [Development Process](docs/DEVELOPMENT_PROCESS.md) — end-to-end engineering process from `/grill-me` discovery through PR #7, invariants enforced, pitfalls caught, verification ledger, and pre-pilot launch checklist.
 - [Branching & Feature Roadmap](docs/BRANCHING.md) — branch strategy and ordered implementation slices.
 
 ## Repository Layout

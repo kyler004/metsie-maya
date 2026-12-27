@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import os
 import re
+import secrets
 from typing import Protocol
 
 from cryptography.exceptions import InvalidTag
@@ -166,6 +167,37 @@ def hash_otp_code(
     kp = provider or _default_provider
     pepper = kp.get_blind_index_pepper()
     msg = f"otp:{challenge_id}:{code.strip()}".encode()
+    return hmac.new(pepper, msg, hashlib.sha256).hexdigest()
+
+
+_CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+_CHECKIN_CODE_LEN = 8
+_CHECKIN_STRIP_RE = re.compile(r"[\s\-]+")
+
+
+def normalize_checkin_code(raw: str) -> str:
+    """Canonicalize an 8-char Crockford Base32 check-in code (strips dashes/spaces, uppercase)."""
+    cleaned = _CHECKIN_STRIP_RE.sub("", raw.strip()).upper()
+    return cleaned.replace("O", "0").replace("I", "1").replace("L", "1")
+
+
+def generate_checkin_code() -> str:
+    """Generate an 8-character Crockford Base32 one-time check-in PIN formatted as XXXX-XXXX."""
+    chars = "".join(secrets.choice(_CROCKFORD_ALPHABET) for _ in range(_CHECKIN_CODE_LEN))
+    return f"{chars[:4]}-{chars[4:]}"
+
+
+def hash_checkin_code(
+    code: str,
+    *,
+    request_id: str,
+    provider: SecretKeyProvider | None = None,
+) -> str:
+    """Compute an HMAC-SHA256 digest of a canonicalized check-in code scoped to its request."""
+    canonical = normalize_checkin_code(code)
+    kp = provider or _default_provider
+    pepper = kp.get_blind_index_pepper()
+    msg = f"checkin:{request_id}:{canonical}".encode()
     return hmac.new(pepper, msg, hashlib.sha256).hexdigest()
 
 
