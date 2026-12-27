@@ -9,7 +9,7 @@ from django.db.models import Model, Q
 from procrastinate.contrib.django import app
 
 from apps.core.db import BULK_CHUNK_SIZE
-from apps.core.models import RateLimitBucket
+from apps.core.models import IdempotencyRecord, RateLimitBucket
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +43,7 @@ def purge_expired_security_records(
     otp_cutoff = current - timedelta(hours=24)
     token_cutoff = current - timedelta(days=30)
     bucket_cutoff = current - timedelta(hours=24)
+    idempotency_cutoff = current - timedelta(hours=24)
 
     counts = {
         "otp_challenges": _delete_in_batches(
@@ -58,6 +59,11 @@ def purge_expired_security_records(
         "rate_limit_buckets": _delete_in_batches(
             RateLimitBucket,
             Q(expires_at__lt=bucket_cutoff),
+            batch_size=batch_size,
+        ),
+        "idempotency_records": _delete_in_batches(
+            IdempotencyRecord,
+            Q(expires_at__lt=idempotency_cutoff),
             batch_size=batch_size,
         ),
     }

@@ -5,3 +5,6 @@ class RequestsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.requests"
     verbose_name = "Blood Requests & Family Tickets"
+
+    def ready(self) -> None:
+        import apps.requests.receivers  # noqa: F401

@@ -10,7 +10,7 @@ from rest_framework.exceptions import Throttled
 
 from apps.accounts.models import OtpChallenge, OtpPurpose, RefreshToken, User
 from apps.core.audit import record_audit_event, scrub_metadata
-from apps.core.models import RateLimitBucket
+from apps.core.models import IdempotencyRecord, RateLimitBucket
 from apps.core.ratelimit import PostgresRateLimiter, enforce_rate_limit
 from apps.core.tasks import purge_expired_security_records
 
@@ -124,8 +124,30 @@ def test_purge_expired_security_records_respects_ttls() -> None:
         expires_at=now,
     )
 
+    old_idem = IdempotencyRecord.objects.create(
+        scope="family_ticket:test",
+        key_hash="e" * 64,
+        request_hash="f" * 64,
+        response_status=201,
+        response_body_enc="v1:placeholder",
+        expires_at=now - timedelta(hours=30),
+    )
+    fresh_idem = IdempotencyRecord.objects.create(
+        scope="family_ticket:test",
+        key_hash="9" * 64,
+        request_hash="8" * 64,
+        response_status=201,
+        response_body_enc="v1:placeholder",
+        expires_at=now + timedelta(hours=12),
+    )
+
     counts = purge_expired_security_records(now=now, batch_size=10)
-    assert counts == {"otp_challenges": 1, "refresh_tokens": 1, "rate_limit_buckets": 1}
+    assert counts == {
+        "otp_challenges": 1,
+        "refresh_tokens": 1,
+        "rate_limit_buckets": 1,
+        "idempotency_records": 1,
+    }
 
     assert not OtpChallenge.objects.filter(id=old_otp.id).exists()
     assert OtpChallenge.objects.filter(id=fresh_otp.id).exists()
@@ -133,3 +155,5 @@ def test_purge_expired_security_records_respects_ttls() -> None:
     assert RefreshToken.objects.filter(id=fresh_rt.id).exists()
     assert not RateLimitBucket.objects.filter(id=old_bucket.id).exists()
     assert RateLimitBucket.objects.filter(id=fresh_bucket.id).exists()
+    assert not IdempotencyRecord.objects.filter(id=old_idem.id).exists()
+    assert IdempotencyRecord.objects.filter(id=fresh_idem.id).exists()
