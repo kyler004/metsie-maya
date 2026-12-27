@@ -36,6 +36,10 @@ ALLOWED_METADATA_KEYS = frozenset(
         "pledge_count",
         "extend_hours",
         "verified_blood_group",
+        "match_mode",
+        "matched_count",
+        "dispatched_count",
+        "alerts_cancelled",
     }
 )
 
