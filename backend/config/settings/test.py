@@ -30,3 +30,6 @@ BLIND_INDEX_PEPPER = (
 )
 
 SMS_PROVIDER = "memory"
+PUSH_PROVIDER = "memory"
+NOTIFICATION_MAX_RETRIES = 2
+PUBLIC_APP_URL = "https://test.metsie-maya.cm"
