@@ -259,7 +259,32 @@ FIELD_ENCRYPTION_KEYS = parse_encryption_keys()
 BLIND_INDEX_PEPPER = os.environ.get("BLIND_INDEX_PEPPER", "")
 
 # Notification provider settings.
+PUBLIC_APP_URL = os.environ.get("PUBLIC_APP_URL", "https://metsie-maya.cm").rstrip("/")
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")
+PUSH_PROVIDER = os.environ.get("PUSH_PROVIDER", "console")
+NOTIFICATION_CONNECT_TIMEOUT_SECONDS = float(
+    os.environ.get("NOTIFICATION_CONNECT_TIMEOUT_SECONDS", "3.0")
+)
+NOTIFICATION_READ_TIMEOUT_SECONDS = float(
+    os.environ.get("NOTIFICATION_READ_TIMEOUT_SECONDS", "8.0")
+)
+NOTIFICATION_MAX_RETRIES = int(os.environ.get("NOTIFICATION_MAX_RETRIES", "3"))
+
+# Production SMS gateway seams (configured strictly via environment variables).
+AFRICASTALKING_USERNAME = os.environ.get("AFRICASTALKING_USERNAME", "")
+AFRICASTALKING_API_KEY = os.environ.get("AFRICASTALKING_API_KEY", "")
+AFRICASTALKING_SENDER_ID = os.environ.get("AFRICASTALKING_SENDER_ID", "")
+AFRICASTALKING_SANDBOX = env_bool("AFRICASTALKING_SANDBOX", default=False)
+
+TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM_NUMBER = os.environ.get("TWILIO_FROM_NUMBER", "")
+
+ORANGE_CM_CLIENT_ID = os.environ.get("ORANGE_CM_CLIENT_ID", "")
+ORANGE_CM_CLIENT_SECRET = os.environ.get("ORANGE_CM_CLIENT_SECRET", "")
+ORANGE_CM_SENDER_ADDRESS = os.environ.get("ORANGE_CM_SENDER_ADDRESS", "")
+ORANGE_CM_SENDER_NAME = os.environ.get("ORANGE_CM_SENDER_NAME", "Metsie-Maya")
+
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
 VAPID_ADMIN_EMAIL = os.environ.get("VAPID_ADMIN_EMAIL", "")
