@@ -10,7 +10,73 @@
     "family": "Famille",
     "hospital": "Hôpital",
     "admin": "Admin",
-    "switchLanguage": "Changer de langue"
+    "switchLanguage": "Changer de langue",
+    "logout": "Déconnexion"
+  },
+  "pwa": {
+    "updateReady": "Nouvelle version disponible.",
+    "reload": "Mettre à jour"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "refresh": "Actualiser",
+    "loadMore": "Charger plus",
+    "all": "Tous",
+    "optional": "Optionnel",
+    "errorGeneric": "Une erreur est survenue. Veuillez réessayer.",
+    "noResults": "Aucun élément à afficher.",
+    "backHome": "Retour à l'accueil",
+    "pollingHint": "Actualisation automatique toutes les 10 s",
+    "bloodGroup": "Groupe sanguin",
+    "units": "Poches demandées",
+    "urgency": "Urgence",
+    "hospital": "Établissement",
+    "city": "Ville",
+    "wardRef": "Service / lit (non sensible)",
+    "notesPublic": "Note publique (max 280 car., sans identité patient)",
+    "phone": "Téléphone (Cameroun / E.164)",
+    "otpCode": "Code OTP (6 chiffres)",
+    "email": "Email professionnel",
+    "password": "Mot de passe",
+    "totpCode": "Code d'authentification (6 chiffres)",
+    "verify": "Vérifier",
+    "actions": "Actions",
+    "createdAt": "Créé le",
+    "expiresAt": "Expire le",
+    "distance": "Distance approx."
+  },
+  "urgency": {
+    "CRITICAL": "Critique (6 h)",
+    "URGENT": "Urgent (24 h)",
+    "PLANNED": "Planifié (72 h)"
+  },
+  "status": {
+    "PENDING_HOSPITAL_APPROVAL": "En attente d'approbation",
+    "ACTIVE": "Actif",
+    "PAUSED_TARGET_MET": "Objectif atteint (en pause)",
+    "FULFILLED": "Satisfait",
+    "CLOSED": "Clôturé",
+    "EXPIRED": "Expiré",
+    "REJECTED": "Rejeté",
+    "PENDING": "En attente",
+    "VERIFIED": "Vérifié",
+    "SUSPENDED": "Suspendu",
+    "PLEDGED": "Engagé",
+    "CHECKED_IN": "Enregistré",
+    "DONATED": "Don effectué",
+    "CANCELLED": "Annulé",
+    "DEFERRED_AT_SITE": "Ajourné sur place",
+    "ACCEPTED": "Acceptée",
+    "DECLINED": "Refusée",
+    "SELF_DECLARED": "Déclaré",
+    "HOSPITAL_VERIFIED": "Vérifié hôpital",
+    "UNKNOWN": "Inconnu"
   },
   "home": {
     "eyebrow": "Coordination d'urgence vérifiée",
@@ -38,6 +104,11 @@
         "cta": "Ouvrir l'administration"
       }
     },
+    "trackForm": {
+      "title": "Vous avez déjà un lien ou code de suivi ?",
+      "placeholder": "Collez votre jeton de suivi privé",
+      "submit": "Suivre la demande"
+    },
     "pillars": {
       "privacy": {
         "title": "Confidentialité stricte",
@@ -53,28 +124,236 @@
       }
     }
   },
-  "placeholder": {
-    "branchLabel": "Branche dédiée",
-    "backHome": "Retour à l'accueil",
-    "donor": {
-      "title": "Espace Donneur",
-      "description": "Connexion par OTP téléphone, profil minimal, position approximative, alertes et suivi des dons."
+  "auth": {
+    "staffTitle": "Connexion établissement vérifié",
+    "adminTitle": "Connexion administration",
+    "loginCta": "Se connecter",
+    "mfaTitle": "Vérification en deux étapes (TOTP)",
+    "mfaSubtitle": "Saisissez le code à 6 chiffres généré par votre application d'authentification.",
+    "mfaVerifyCta": "Valider le code",
+    "wrongRoleError": "Ce compte n'a pas accès à cet espace.",
+    "mfaSetupTitle": "Authentification à deux facteurs (TOTP)",
+    "mfaSetupDesc": "Protégez votre compte staff ou administrateur avec une application d'authentification.",
+    "mfaEnabled": "MFA activé sur ce compte.",
+    "mfaStart": "Configurer le MFA",
+    "mfaSecretLabel": "Clé secrète manuelle :",
+    "mfaActivate": "Activer le MFA",
+    "mfaActivatedSuccess": "MFA activé avec succès."
+  },
+  "family": {
+    "title": "Demande familiale de sang",
+    "subtitle": "Aucun compte requis. Vérifiez votre téléphone puis envoyez votre demande à un hôpital vérifié qui validera avant toute diffusion.",
+    "stepOtp": "1. Vérifier votre téléphone",
+    "stepDetails": "2. Détails de la demande",
+    "stepDone": "3. Suivi privé",
+    "sendOtp": "Envoyer le code SMS",
+    "otpSent": "Code SMS envoyé. Il expire dans 5 minutes.",
+    "verifyOtp": "Vérifier le code",
+    "submitTicket": "Soumettre à l'hôpital",
+    "selectCity": "Choisir une ville",
+    "selectHospital": "Choisir un hôpital vérifié",
+    "noHospitals": "Aucun hôpital vérifié disponible dans cette ville.",
+    "ticketCreatedTitle": "Demande transmise pour validation",
+    "ticketCreatedBody": "Conservez précieusement ce lien de suivi privé. Il n'est affiché qu'une seule fois.",
+    "trackingUrlLabel": "Lien de suivi privé",
+    "openTracker": "Ouvrir le suivi en direct",
+    "newTicket": "Nouvelle demande",
+    "trackTitle": "Suivi de la demande",
+    "trackLookupLabel": "Jeton de suivi privé",
+    "trackLookupCta": "Rechercher",
+    "pledgeProgress": "Engagements reçus",
+    "donationsCompleted": "Dons confirmés",
+    "waveInfo": "Vague actuelle",
+    "rejectionReason": "Motif indiqué par l'établissement",
+    "notFound": "Demande introuvable. Vérifiez votre lien de suivi."
+  },
+  "donor": {
+    "title": "Espace Donneur",
+    "loginTitle": "Connexion rapide par téléphone",
+    "loginSubtitle": "Recevez un code SMS à usage unique. Aucun mot de passe à retenir.",
+    "displayName": "Prénom ou alias (affiché à l'hôpital)",
+    "tabs": {
+      "alerts": "Alertes",
+      "pledges": "Engagements",
+      "profile": "Profil & Position",
+      "history": "Historique & Confidentialité"
     },
-    "family": {
-      "title": "Demande & Suivi Familial",
-      "description": "Ticket vérifié par téléphone rattaché à un hôpital validé, avec lien de suivi privé."
+    "alerts": {
+      "empty": "Aucune alerte pour le moment.",
+      "emptyDesc": "Assurez-vous d'avoir complété votre profil, défini votre position approximative et activé votre disponibilité.",
+      "accept": "Je peux donner",
+      "decline": "Indisponible",
+      "selfCheckTitle": "Auto-vérification rapide d'éligibilité",
+      "selfCheckConfirm": "Je confirme me sentir en bonne santé aujourd'hui et ne pas avoir donné de sang récemment.",
+      "pinReadyTitle": "Engagement confirmé — Code de présentation",
+      "pinReadyBody": "Présentez ce QR code ou code PIN à usage unique à l'accueil de l'établissement."
     },
-    "hospital": {
-      "title": "Console Hôpital / Banque de sang",
-      "description": "File d'approbation des tickets familiaux, création d'urgences et validation par code QR/PIN."
+    "pledges": {
+      "empty": "Aucun engagement actif ou passé.",
+      "cancel": "Annuler mon engagement",
+      "cancelled": "Engagement annulé."
     },
-    "admin": {
-      "title": "Portail d'administration",
-      "description": "Vérification des hôpitaux, journal d'audit immuable, villes pilotes et métriques agrégées."
+    "profile": {
+      "availabilityTitle": "Disponibilité pour les alertes urgentes",
+      "available": "Disponible",
+      "unavailable": "En pause",
+      "eligible": "Éligible aux alertes",
+      "notEligible": "Inéligible actuellement",
+      "nextEligible": "Prochaine date d'éligibilité",
+      "reasons": "Éléments à compléter",
+      "reasonLabels": {
+        "city_required": "Ville requise",
+        "consent_required": "Consentement requis",
+        "location_required": "Position domicile requise",
+        "blood_group_unknown": "Groupe sanguin requis",
+        "unavailable": "Disponibilité désactivée",
+        "cooldown_or_deferral_active": "Délai entre deux dons actif"
+      },
+      "formTitle": "Profil minimal (non diagnostique)",
+      "sexCooldown": "Catégorie pour le délai légal",
+      "sexOptions": {
+        "MALE": "Homme (90 j min)",
+        "FEMALE": "Femme (120 j min)",
+        "UNSPECIFIED": "Non précisé (120 j min)"
+      },
+      "customCooldown": "Délai personnalisé (jours)",
+      "lastDonation": "Date du dernier don",
+      "smsOptIn": "Recevoir les alertes par SMS",
+      "consentLabel": "J'accepte le traitement minimal de mes données (version v1, aucun résultat de labo stocké).",
+      "saved": "Profil enregistré.",
+      "locationTitle": "Position approximative (~330 m)",
+      "locationNote": "Vos coordonnées sont arrondies serveur sur une grille de ~330 m et ne sont jamais transmises aux hôpitaux.",
+      "homePin": "Zone domicile",
+      "workPin": "Zone travail (optionnelle)",
+      "useGps": "Utiliser le GPS",
+      "clearWork": "Retirer la zone travail",
+      "presetPlaceholder": "Choisir un quartier de Yaoundé",
+      "locationSaved": "Position approximative enregistrée.",
+      "gpsUnavailable": "Géolocalisation indisponible. Choisissez un quartier.",
+      "pushTitle": "Notifications Web Push",
+      "pushEnable": "Activer les notifications push",
+      "pushUnsupported": "Ce navigateur ne prend pas en charge Web Push.",
+      "pushMissingKey": "Clé VAPID non configurée sur cet environnement.",
+      "pushEmpty": "Aucun appareil enregistré.",
+      "pushRemove": "Supprimer"
+    },
+    "history": {
+      "donationsTitle": "Historique des dons",
+      "emptyDonations": "Aucun don enregistré pour le moment.",
+      "privacyTitle": "Vos droits sur vos données",
+      "exportBtn": "Exporter mes données (JSON)",
+      "exportDesc": "Téléchargez une copie complète de votre profil, alertes, engagements et dons.",
+      "eraseBtn": "Supprimer définitivement mon compte",
+      "eraseDesc": "Efface immédiatement votre téléphone, vos coordonnées, abonnements push et sessions. Les compteurs hospitaliers anonymes restent cohérents.",
+      "eraseConfirmTitle": "Confirmer la suppression irréversible",
+      "eraseConfirmPrompt": "Tapez SUPPRIMER pour effacer définitivement vos données.",
+      "eraseKeyword": "SUPPRIMER"
+    }
+  },
+  "hospital": {
+    "title": "Console Hôpital",
+    "summary": {
+      "pending": "En attente",
+      "active": "Actives",
+      "paused": "En pause",
+      "fulfilled": "Satisfaites",
+      "pledges": "Engagements actifs",
+      "donations": "Dons complétés"
+    },
+    "tabs": {
+      "queue": "File d'approbation",
+      "requests": "Demandes",
+      "new": "Nouvelle urgence",
+      "security": "Sécurité"
+    },
+    "queue": {
+      "empty": "Aucune demande familiale en attente.",
+      "approve": "Valider & diffuser",
+      "reject": "Rejeter",
+      "approveTitle": "Valider et lancer les vagues",
+      "isogroupOnly": "Exiger groupe exact uniquement (ISOGROUP)",
+      "rejectTitle": "Rejeter le ticket familial",
+      "rejectReason": "Motif de rejet"
+    },
+    "requests": {
+      "empty": "Aucune demande trouvée.",
+      "createTitle": "Nouvelle demande urgente directe",
+      "createCta": "Créer et diffuser",
+      "detailTitle": "Détail de la demande",
+      "backToList": "Retour à la liste",
+      "pledgesTitle": "Donneurs engagés (données minimisées)",
+      "noPledges": "Aucun engagement pour l'instant.",
+      "extend": "Prolonger (+h)",
+      "fulfill": "Marquer satisfait",
+      "close": "Clôturer",
+      "checkinTitle": "Guichet d'enregistrement (PIN / QR)",
+      "checkinLabel": "Code PIN (XXXX-XXXX) ou QR (MM1:...)",
+      "verifiedGroup": "Groupe vérifié sur place (optionnel)",
+      "checkinCta": "Valider le don",
+      "checkinSuccess": "Don enregistré et délai donneur mis à jour.",
+      "defer": "Ajourner sur place",
+      "deferTitle": "Ajourner temporairement (sans motif médical)",
+      "deferDate": "Date de ré-éligibilité générique (optionnel)"
+    }
+  },
+  "admin": {
+    "title": "Portail d'administration",
+    "summary": {
+      "citiesActive": "Villes actives",
+      "hospitalsVerified": "Hôpitaux vérifiés",
+      "hospitalsPending": "En attente",
+      "hospitalsSuspended": "Suspendus",
+      "donorsAvailable": "Donneurs disponibles",
+      "staffUsers": "Comptes staff"
+    },
+    "tabs": {
+      "hospitals": "Hôpitaux",
+      "audit": "Journal d'audit",
+      "cities": "Villes pilotes",
+      "security": "Sécurité"
+    },
+    "hospitals": {
+      "add": "Ajouter un établissement",
+      "verify": "Vérifier",
+      "suspend": "Suspendre",
+      "suspendTitle": "Suspendre l'établissement",
+      "suspendReason": "Motif de suspension",
+      "name": "Nom de l'établissement",
+      "type": "Type",
+      "address": "Adresse",
+      "phone": "Téléphone public",
+      "license": "Référence d'agrément",
+      "lat": "Latitude",
+      "lng": "Longitude"
+    },
+    "audit": {
+      "filterAction": "Filtrer par action (ex: hospital.verified)",
+      "filterHospital": "Filtrer par UUID hôpital",
+      "empty": "Aucune entrée d'audit.",
+      "action": "Action",
+      "actor": "Rôle",
+      "target": "Cible",
+      "metadata": "Métadonnées",
+      "date": "Date (Douala)"
+    },
+    "cities": {
+      "add": "Ajouter une ville",
+      "edit": "Modifier",
+      "slug": "Identifiant (slug)",
+      "nameFr": "Nom (FR)",
+      "nameEn": "Nom (EN)",
+      "radii": "Rayons de vagues (km, séparés par virgule)",
+      "interval": "Intervalle entre vagues (min)",
+      "multiplier": "Multiplicateur d'engagements",
+      "cooldownMale": "Délai homme (j)",
+      "cooldownFemale": "Délai femme (j)",
+      "cooldownUnspec": "Délai non précisé (j)",
+      "dailyCap": "Plafond alertes / jour",
+      "active": "Ville active"
     }
   },
   "footer": {
-    "note": "Metsié-Maya · Architecture MVP prête pour le déploiement pilote à Yaoundé.",
-    "bilingual": "Français / English"
+    "note": "Metsié-Maya · Réseau bilingue de don de sang pour le Cameroun.",
+    "bilingual": "Français / English · Africa/Douala"
   }
 }

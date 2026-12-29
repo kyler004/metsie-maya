@@ -13,6 +13,8 @@
   --color-verified-soft: #ecfdf5;
   --color-caution: #b45309;
   --color-caution-soft: #fffbeb;
+  --color-info: #1e40af;
+  --color-info-soft: #eff6ff;
 }
 
 @layer base {
@@ -28,6 +30,7 @@
       "Segoe UI",
       sans-serif;
     -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -35,6 +38,11 @@
     min-height: 100vh;
     background-color: var(--color-canvas);
     color: var(--color-ink);
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-crimson);
+    outline-offset: 2px;
   }
 }
 

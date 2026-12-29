@@ -1,0 +1,3537 @@
+openapi: 3.1.0
+info:
+  title: Metsié-Maya API
+  version: 0.1.0
+  description: Bilingual (FR/EN) blood donor network API connecting verified hospitals
+    in Cameroon with compatible nearby donors.
+paths:
+  /api/v1/admin/audit-logs/:
+    get:
+      operationId: admin_audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+        description: Filter by exact audit action name.
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: hospital_id
+        schema:
+          type: string
+        description: Filter by hospital UUID.
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/admin/cities/:
+    get:
+      operationId: admin_cities_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminCityList'
+          description: ''
+    post:
+      operationId: admin_cities_create
+      tags:
+      - Admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCity'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+          description: ''
+  /api/v1/admin/cities/{id}/:
+    get:
+      operationId: admin_cities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+          description: ''
+    patch:
+      operationId: admin_cities_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCity'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+          description: ''
+  /api/v1/admin/hospitals/:
+    get:
+      operationId: admin_hospitals_list
+      parameters:
+      - in: query
+        name: city_slug
+        schema:
+          type: string
+        description: Filter by city slug.
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Filter by PENDING, VERIFIED, SUSPENDED.
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminHospitalList'
+          description: ''
+    post:
+      operationId: admin_hospitals_create
+      tags:
+      - Admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminHospitalCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminHospital'
+          description: ''
+  /api/v1/admin/hospitals/{id}/suspend/:
+    post:
+      operationId: admin_hospitals_suspend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalSuspend'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminHospital'
+          description: ''
+  /api/v1/admin/hospitals/{id}/verify/:
+    post:
+      operationId: admin_hospitals_verify_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminHospital'
+          description: ''
+  /api/v1/admin/summary/:
+    get:
+      operationId: admin_summary_retrieve
+      tags:
+      - Admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSummary'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffLogin'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - Auth
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - Auth
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+          description: ''
+  /api/v1/auth/mfa/enroll/:
+    post:
+      operationId: auth_mfa_enroll_create
+      tags:
+      - Auth
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrollResponse'
+          description: ''
+  /api/v1/auth/mfa/verify/:
+    post:
+      operationId: auth_mfa_verify_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaVerify'
+        required: true
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaVerifyResponse'
+          description: ''
+  /api/v1/auth/otp/request/:
+    post:
+      operationId: auth_otp_request_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpRequestResponse'
+          description: ''
+  /api/v1/auth/otp/verify/:
+    post:
+      operationId: auth_otp_verify_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+          description: ''
+  /api/v1/cities/:
+    get:
+      operationId: cities_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Public Reference
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicCityList'
+          description: ''
+  /api/v1/cities/{slug}/hospitals/:
+    get:
+      operationId: cities_hospitals_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Public Reference
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicHospitalList'
+          description: ''
+  /api/v1/donor/alerts/:
+    get:
+      operationId: donor_alerts_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Optional filter by alert response status (PENDING/ACCEPTED/DECLINED/CANCELLED).
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDonorAlertList'
+          description: ''
+  /api/v1/donor/alerts/{id}/accept/:
+    post:
+      operationId: donor_alerts_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonorAlertAccept'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorPledgeCreated'
+          description: ''
+  /api/v1/donor/alerts/{id}/decline/:
+    post:
+      operationId: donor_alerts_decline_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorAlert'
+          description: ''
+  /api/v1/donor/availability/:
+    put:
+      operationId: donor_availability_update
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonorAvailability'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorProfile'
+          description: ''
+  /api/v1/donor/donations/:
+    get:
+      operationId: donor_donations_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDonorDonationList'
+          description: ''
+  /api/v1/donor/export/:
+    get:
+      operationId: donor_export_retrieve
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorExport'
+          description: ''
+  /api/v1/donor/location/:
+    put:
+      operationId: donor_location_update
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonorLocationUpdate'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorProfile'
+          description: ''
+  /api/v1/donor/me/:
+    delete:
+      operationId: donor_me_destroy
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/donor/pledges/:
+    get:
+      operationId: donor_pledges_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDonorPledgeList'
+          description: ''
+  /api/v1/donor/pledges/{id}/cancel/:
+    post:
+      operationId: donor_pledges_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorPledge'
+          description: ''
+  /api/v1/donor/profile/:
+    get:
+      operationId: donor_profile_retrieve
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorProfile'
+          description: ''
+    patch:
+      operationId: donor_profile_partial_update
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDonorProfileUpdate'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorProfile'
+          description: ''
+  /api/v1/donor/push-subscriptions/:
+    get:
+      operationId: donor_push_subscriptions_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPushSubscriptionList'
+          description: ''
+    post:
+      operationId: donor_push_subscriptions_create
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscription'
+          description: ''
+  /api/v1/donor/push-subscriptions/{id}/:
+    delete:
+      operationId: donor_push_subscriptions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Donor
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/donor/requests/{id}/pledge/:
+    post:
+      operationId: donor_requests_pledge_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Donor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonorPledgeCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonorPledgeCreated'
+          description: ''
+  /api/v1/family/tickets/:
+    post:
+      operationId: family_tickets_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key to deduplicate mobile retries for 24 hours.
+      tags:
+      - Family Tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyTicketCreate'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyTicketSubmitted'
+          description: ''
+  /api/v1/family/tickets/otp/request/:
+    post:
+      operationId: family_tickets_otp_request_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Family Tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyOtpRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyOtpRequestResponse'
+          description: ''
+  /api/v1/family/tickets/otp/verify/:
+    post:
+      operationId: family_tickets_otp_verify_create
+      description: Public auth endpoint keeping Bearer challenge header so failures
+        return 401.
+      tags:
+      - Family Tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyOtpVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyOtpVerifyResponse'
+          description: ''
+  /api/v1/family/tickets/track/{token}/:
+    get:
+      operationId: family_tickets_track_retrieve
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - Family Tickets
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyTicketTrack'
+          description: ''
+  /api/v1/hospital/queue/:
+    get:
+      operationId: hospital_queue_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHospitalRequestList'
+          description: ''
+  /api/v1/hospital/queue/{id}/approve/:
+    post:
+      operationId: hospital_queue_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalTicketApprove'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/queue/{id}/reject/:
+    post:
+      operationId: hospital_queue_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalTicketReject'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/requests/:
+    get:
+      operationId: hospital_requests_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Optional BloodRequest status filter.
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHospitalRequestList'
+          description: ''
+    post:
+      operationId: hospital_requests_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key to deduplicate mobile retries for 24 hours.
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalRequestCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/requests/{id}/:
+    get:
+      operationId: hospital_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequestDetail'
+          description: ''
+  /api/v1/hospital/requests/{id}/checkin/:
+    post:
+      operationId: hospital_requests_checkin_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key to deduplicate check-in desk retries for 24 hours.
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalCheckin'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalCheckinResponse'
+          description: ''
+  /api/v1/hospital/requests/{id}/close/:
+    post:
+      operationId: hospital_requests_close_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/requests/{id}/defer-pledge/:
+    post:
+      operationId: hospital_requests_defer_pledge_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalDeferPledge'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalDeferPledgeResponse'
+          description: ''
+  /api/v1/hospital/requests/{id}/extend/:
+    post:
+      operationId: hospital_requests_extend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalRequestExtend'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/requests/{id}/fulfill/:
+    post:
+      operationId: hospital_requests_fulfill_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalRequest'
+          description: ''
+  /api/v1/hospital/summary/:
+    get:
+      operationId: hospital_summary_retrieve
+      tags:
+      - Hospital
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalSummary'
+          description: ''
+  /api/v1/status/:
+    get:
+      operationId: status_retrieve
+      description: Public service metadata endpoint used to smoke-test API connectivity.
+      tags:
+      - System
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiStatus'
+          description: ''
+components:
+  schemas:
+    AdminCity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          maxLength: 120
+        name_en:
+          type: string
+          maxLength: 120
+        timezone:
+          type: string
+          maxLength: 64
+        center_lat:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        center_lng:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        wave_radii_km:
+          type: array
+          items:
+            type: integer
+            maximum: 200
+            minimum: 1
+        wave_interval_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        default_pledge_multiplier:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_male_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_female_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_unspecified_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        daily_alert_cap:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - center_lat
+      - center_lng
+      - created_at
+      - id
+      - name_en
+      - name_fr
+      - slug
+      - updated_at
+    AdminHospital:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        city_id:
+          type: string
+          format: uuid
+          readOnly: true
+        city_slug:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        facility_type:
+          allOf:
+          - $ref: '#/components/schemas/FacilityTypeEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HospitalStatusEnum'
+          readOnly: true
+        address_text:
+          type: string
+          readOnly: true
+        public_phone:
+          type: string
+          readOnly: true
+        license_reference:
+          type: string
+          readOnly: true
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lng:
+          type: number
+          format: double
+          readOnly: true
+        verified_by_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        suspension_reason:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_text
+      - city_id
+      - city_slug
+      - created_at
+      - facility_type
+      - id
+      - lat
+      - license_reference
+      - lng
+      - name
+      - public_phone
+      - status
+      - suspension_reason
+      - updated_at
+      - verified_at
+      - verified_by_id
+    AdminHospitalCreate:
+      type: object
+      properties:
+        city_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 160
+        facility_type:
+          allOf:
+          - $ref: '#/components/schemas/FacilityTypeEnum'
+          default: HOSPITAL
+        address_text:
+          type: string
+          maxLength: 255
+        public_phone:
+          type: string
+          default: ''
+          maxLength: 32
+        license_reference:
+          type: string
+          default: ''
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        lng:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+      required:
+      - address_text
+      - city_id
+      - lat
+      - lng
+      - name
+    AdminSummary:
+      type: object
+      properties:
+        cities_active:
+          type: integer
+        cities_total:
+          type: integer
+        hospitals_verified:
+          type: integer
+        hospitals_pending:
+          type: integer
+        hospitals_suspended:
+          type: integer
+        users_donors:
+          type: integer
+        users_hospital_staff:
+          type: integer
+        donors_available:
+          type: integer
+      required:
+      - cities_active
+      - cities_total
+      - donors_available
+      - hospitals_pending
+      - hospitals_suspended
+      - hospitals_verified
+      - users_donors
+      - users_hospital_staff
+    AlertChannelEnum:
+      enum:
+      - IN_APP
+      - PUSH
+      - SMS
+      type: string
+      description: |-
+        * `IN_APP` - In-App
+        * `PUSH` - Web Push
+        * `SMS` - SMS
+    AlertResponseEnum:
+      enum:
+      - PENDING
+      - ACCEPTED
+      - DECLINED
+      - CANCELLED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `ACCEPTED` - Accepted
+        * `DECLINED` - Declined
+        * `CANCELLED` - Cancelled
+    ApiStatus:
+      type: object
+      properties:
+        service:
+          type: string
+        version:
+          type: string
+        pilot_city:
+          type: string
+        supported_locales:
+          type: array
+          items:
+            type: string
+        timezone:
+          type: string
+      required:
+      - pilot_city
+      - service
+      - supported_locales
+      - timezone
+      - version
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        actor_role:
+          type: string
+          readOnly: true
+        hospital_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        metadata_json:
+          readOnly: true
+        ip_hash:
+          type: string
+          readOnly: true
+        correlation_id:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_id
+      - actor_role
+      - correlation_id
+      - created_at
+      - hospital_id
+      - id
+      - ip_hash
+      - metadata_json
+      - target_id
+      - target_type
+    BloodGroupEnum:
+      enum:
+      - A+
+      - A-
+      - B+
+      - B-
+      - AB+
+      - AB-
+      - O+
+      - O-
+      - UNKNOWN
+      type: string
+      description: |-
+        * `A+` - A+
+        * `A-` - A-
+        * `B+` - B+
+        * `B-` - B-
+        * `AB+` - AB+
+        * `AB-` - AB-
+        * `O+` - O+
+        * `O-` - O-
+        * `UNKNOWN` - Unknown
+    BloodGroupStatusEnum:
+      enum:
+      - SELF_DECLARED
+      - HOSPITAL_VERIFIED
+      type: string
+      description: |-
+        * `SELF_DECLARED` - Self-declared
+        * `HOSPITAL_VERIFIED` - Hospital-verified
+    DonorAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_id:
+          type: string
+          format: uuid
+          readOnly: true
+        wave_number:
+          type: integer
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_name:
+          type: string
+          readOnly: true
+        hospital_address:
+          type: string
+          readOnly: true
+        blood_group_needed:
+          type: string
+          readOnly: true
+        urgency:
+          type: string
+          readOnly: true
+        request_status:
+          type: string
+          readOnly: true
+        ward_bed_ref:
+          type: string
+          readOnly: true
+        notes_public:
+          type: string
+          readOnly: true
+        distance_band:
+          type: string
+          readOnly: true
+        primary_channel:
+          allOf:
+          - $ref: '#/components/schemas/AlertChannelEnum'
+          readOnly: true
+        response_status:
+          allOf:
+          - $ref: '#/components/schemas/AlertResponseEnum'
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        responded_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        cancellation_sent_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        request_expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blood_group_needed
+      - cancellation_sent_at
+      - distance_band
+      - hospital_address
+      - hospital_id
+      - hospital_name
+      - id
+      - notes_public
+      - primary_channel
+      - read_at
+      - request_expires_at
+      - request_id
+      - request_status
+      - responded_at
+      - response_status
+      - sent_at
+      - urgency
+      - ward_bed_ref
+      - wave_number
+    DonorAlertAccept:
+      type: object
+      properties:
+        self_check_confirmed:
+          type: boolean
+      required:
+      - self_check_confirmed
+    DonorAvailability:
+      type: object
+      properties:
+        is_available:
+          type: boolean
+      required:
+      - is_available
+    DonorDonation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_name:
+          type: string
+          readOnly: true
+        request_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        blood_group_at_donation:
+          allOf:
+          - $ref: '#/components/schemas/RequiredBloodGroupEnum'
+          readOnly: true
+        donated_at:
+          type: string
+          format: date
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blood_group_at_donation
+      - created_at
+      - donated_at
+      - hospital_id
+      - hospital_name
+      - id
+      - request_id
+    DonorExport:
+      type: object
+      properties:
+        schema_version:
+          type: string
+        exported_at:
+          type: string
+        account:
+          type: object
+          additionalProperties: {}
+        profile:
+          type: object
+          additionalProperties: {}
+        alerts:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        pledges:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        donations:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - account
+      - alerts
+      - donations
+      - exported_at
+      - pledges
+      - profile
+      - schema_version
+    DonorLocationUpdate:
+      type: object
+      properties:
+        home_lat:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        home_lng:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        work_lat:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        work_lng:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        clear_work:
+          type: boolean
+          default: false
+    DonorPledge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_name:
+          type: string
+          readOnly: true
+        hospital_address:
+          type: string
+          readOnly: true
+        blood_group_needed:
+          type: string
+          readOnly: true
+        urgency:
+          type: string
+          readOnly: true
+        request_status:
+          type: string
+          readOnly: true
+        distance_band:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PledgeStatusEnum'
+          readOnly: true
+        checkin_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        self_check_confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blood_group_needed
+      - checkin_expires_at
+      - completed_at
+      - created_at
+      - distance_band
+      - hospital_address
+      - hospital_id
+      - hospital_name
+      - id
+      - request_id
+      - request_status
+      - self_check_confirmed_at
+      - status
+      - urgency
+    DonorPledgeCreate:
+      type: object
+      properties:
+        self_check_confirmed:
+          type: boolean
+      required:
+      - self_check_confirmed
+    DonorPledgeCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        hospital_name:
+          type: string
+          readOnly: true
+        hospital_address:
+          type: string
+          readOnly: true
+        blood_group_needed:
+          type: string
+          readOnly: true
+        urgency:
+          type: string
+          readOnly: true
+        request_status:
+          type: string
+          readOnly: true
+        distance_band:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PledgeStatusEnum'
+          readOnly: true
+        checkin_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        self_check_confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        checkin_code:
+          type: string
+          readOnly: true
+        qr_payload:
+          type: string
+          readOnly: true
+      required:
+      - blood_group_needed
+      - checkin_code
+      - checkin_expires_at
+      - completed_at
+      - created_at
+      - distance_band
+      - hospital_address
+      - hospital_id
+      - hospital_name
+      - id
+      - qr_payload
+      - request_id
+      - request_status
+      - self_check_confirmed_at
+      - status
+      - urgency
+    DonorProfile:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        preferred_locale:
+          type: string
+          readOnly: true
+        city_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        city_slug:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        blood_group:
+          allOf:
+          - $ref: '#/components/schemas/BloodGroupEnum'
+          readOnly: true
+        blood_group_status:
+          allOf:
+          - $ref: '#/components/schemas/BloodGroupStatusEnum'
+          readOnly: true
+        sex_for_cooldown:
+          allOf:
+          - $ref: '#/components/schemas/SexForCooldownEnum'
+          readOnly: true
+        custom_cooldown_days:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        effective_cooldown_days:
+          type: integer
+          readOnly: true
+        last_donation_at:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        eligible_after:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        next_eligible_at:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        is_eligible_now:
+          type: boolean
+          readOnly: true
+        days_until_eligible:
+          type: integer
+          readOnly: true
+        is_available:
+          type: boolean
+          readOnly: true
+        eligible_for_urgent_alerts:
+          type: boolean
+          readOnly: true
+        ineligibility_reasons:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        home_lat:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        home_lng:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        work_lat:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        work_lng:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        grid_resolution_m:
+          type: integer
+          readOnly: true
+        location_updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        push_opt_in:
+          type: boolean
+          readOnly: true
+        sms_opt_in:
+          type: boolean
+          readOnly: true
+        consent_version:
+          type: string
+          readOnly: true
+        consented_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blood_group
+      - blood_group_status
+      - city_id
+      - city_slug
+      - consent_version
+      - consented_at
+      - custom_cooldown_days
+      - days_until_eligible
+      - display_name
+      - effective_cooldown_days
+      - eligible_after
+      - eligible_for_urgent_alerts
+      - grid_resolution_m
+      - home_lat
+      - home_lng
+      - ineligibility_reasons
+      - is_available
+      - is_eligible_now
+      - last_donation_at
+      - location_updated_at
+      - next_eligible_at
+      - preferred_locale
+      - push_opt_in
+      - sex_for_cooldown
+      - sms_opt_in
+      - updated_at
+      - user_id
+      - work_lat
+      - work_lng
+    FacilityTypeEnum:
+      enum:
+      - HOSPITAL
+      - BLOOD_BANK
+      - CLINIC
+      type: string
+      description: |-
+        * `HOSPITAL` - Hospital
+        * `BLOOD_BANK` - Blood Bank
+        * `CLINIC` - Clinic
+    FamilyOtpRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 32
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: fr
+      required:
+      - phone
+    FamilyOtpRequestResponse:
+      type: object
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        expires_in:
+          type: integer
+      required:
+      - challenge_id
+      - expires_in
+    FamilyOtpVerify:
+      type: object
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          maxLength: 32
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - challenge_id
+      - code
+      - phone
+    FamilyOtpVerifyResponse:
+      type: object
+      properties:
+        family_submit_token:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - family_submit_token
+    FamilyTicketCreate:
+      type: object
+      properties:
+        family_submit_token:
+          type: string
+        phone:
+          type: string
+          maxLength: 32
+        hospital_id:
+          type: string
+          format: uuid
+        blood_group_needed:
+          $ref: '#/components/schemas/RequiredBloodGroupEnum'
+        units_needed:
+          type: integer
+          maximum: 20
+          minimum: 1
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          default: URGENT
+        ward_bed_ref:
+          type: string
+          default: ''
+          maxLength: 64
+        notes_public:
+          type: string
+          default: ''
+          maxLength: 280
+      required:
+      - blood_group_needed
+      - family_submit_token
+      - hospital_id
+      - phone
+      - units_needed
+    FamilyTicketSubmitted:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        urgency:
+          type: string
+        blood_group_needed:
+          type: string
+        units_needed:
+          type: integer
+        target_pledge_count:
+          type: integer
+        hospital_id:
+          type: string
+          format: uuid
+        hospital_name:
+          type: string
+        tracking_token:
+          type: string
+        tracking_path:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - blood_group_needed
+      - created_at
+      - expires_at
+      - hospital_id
+      - hospital_name
+      - id
+      - status
+      - target_pledge_count
+      - tracking_path
+      - tracking_token
+      - units_needed
+      - urgency
+    FamilyTicketTrack:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RequestStatusEnum'
+          readOnly: true
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          readOnly: true
+        blood_group_needed:
+          allOf:
+          - $ref: '#/components/schemas/RequiredBloodGroupEnum'
+          readOnly: true
+        units_needed:
+          type: integer
+          readOnly: true
+        target_pledge_count:
+          type: integer
+          readOnly: true
+        active_pledge_count:
+          type: integer
+          readOnly: true
+        completed_donation_count:
+          type: integer
+          readOnly: true
+        hospital_name:
+          type: string
+          readOnly: true
+        city_slug:
+          type: string
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        current_wave_number:
+          type: integer
+          readOnly: true
+        current_radius_km:
+          type: integer
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_pledge_count
+      - blood_group_needed
+      - city_slug
+      - closed_at
+      - completed_donation_count
+      - created_at
+      - current_radius_km
+      - current_wave_number
+      - expires_at
+      - hospital_name
+      - id
+      - rejection_reason
+      - status
+      - target_pledge_count
+      - units_needed
+      - updated_at
+      - urgency
+    HospitalCheckin:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 80
+        verified_blood_group:
+          oneOf:
+          - $ref: '#/components/schemas/RequiredBloodGroupEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - code
+    HospitalCheckinResponse:
+      type: object
+      properties:
+        donation_id:
+          type: string
+          format: uuid
+        pledge_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        request_status:
+          type: string
+        blood_group_at_donation:
+          type: string
+        donated_at:
+          type: string
+          format: date
+        active_pledge_count:
+          type: integer
+        completed_donation_count:
+          type: integer
+      required:
+      - active_pledge_count
+      - blood_group_at_donation
+      - completed_donation_count
+      - donated_at
+      - donation_id
+      - pledge_id
+      - request_id
+      - request_status
+    HospitalDeferPledge:
+      type: object
+      properties:
+        pledge_id:
+          type: string
+          format: uuid
+        eligible_after:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - pledge_id
+    HospitalDeferPledgeResponse:
+      type: object
+      properties:
+        pledge_id:
+          type: string
+          format: uuid
+        pledge_status:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+        request_status:
+          type: string
+        active_pledge_count:
+          type: integer
+      required:
+      - active_pledge_count
+      - pledge_id
+      - pledge_status
+      - request_id
+      - request_status
+    HospitalPledgeSummary:
+      type: object
+      description: Privacy-safe pledge summary for hospital consoles (zero phones,
+        emails, or coordinates).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        donor_alias:
+          type: string
+          readOnly: true
+        blood_group_snapshot:
+          type: string
+          readOnly: true
+        blood_group_status_snapshot:
+          type: string
+          readOnly: true
+        distance_band:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PledgeStatusEnum'
+          readOnly: true
+        self_check_confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blood_group_snapshot
+      - blood_group_status_snapshot
+      - completed_at
+      - created_at
+      - distance_band
+      - donor_alias
+      - id
+      - self_check_confirmed_at
+      - status
+    HospitalRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        city_slug:
+          type: string
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RequestStatusEnum'
+          readOnly: true
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          readOnly: true
+        blood_group_needed:
+          allOf:
+          - $ref: '#/components/schemas/RequiredBloodGroupEnum'
+          readOnly: true
+        units_needed:
+          type: integer
+          readOnly: true
+        target_pledge_count:
+          type: integer
+          readOnly: true
+        require_isogroup_only:
+          type: boolean
+          readOnly: true
+        ward_bed_ref:
+          type: string
+          readOnly: true
+        notes_public:
+          type: string
+          readOnly: true
+        approved_by_staff_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        approved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        current_wave_number:
+          type: integer
+          readOnly: true
+        current_radius_km:
+          type: integer
+          readOnly: true
+        next_wave_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        active_pledge_count:
+          type: integer
+          readOnly: true
+        completed_donation_count:
+          type: integer
+          readOnly: true
+        alerts_sent_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_pledge_count
+      - alerts_sent_count
+      - approved_at
+      - approved_by_staff_id
+      - blood_group_needed
+      - city_slug
+      - closed_at
+      - completed_donation_count
+      - created_at
+      - current_radius_km
+      - current_wave_number
+      - expires_at
+      - hospital_id
+      - id
+      - next_wave_at
+      - notes_public
+      - rejection_reason
+      - require_isogroup_only
+      - source
+      - status
+      - target_pledge_count
+      - units_needed
+      - updated_at
+      - urgency
+      - ward_bed_ref
+    HospitalRequestCreate:
+      type: object
+      properties:
+        blood_group_needed:
+          $ref: '#/components/schemas/RequiredBloodGroupEnum'
+        units_needed:
+          type: integer
+          maximum: 20
+          minimum: 1
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          default: URGENT
+        require_isogroup_only:
+          type: boolean
+          default: false
+        ward_bed_ref:
+          type: string
+          default: ''
+          maxLength: 64
+        notes_public:
+          type: string
+          default: ''
+          maxLength: 280
+      required:
+      - blood_group_needed
+      - units_needed
+    HospitalRequestDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        city_slug:
+          type: string
+          readOnly: true
+        hospital_id:
+          type: string
+          format: uuid
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RequestStatusEnum'
+          readOnly: true
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          readOnly: true
+        blood_group_needed:
+          allOf:
+          - $ref: '#/components/schemas/RequiredBloodGroupEnum'
+          readOnly: true
+        units_needed:
+          type: integer
+          readOnly: true
+        target_pledge_count:
+          type: integer
+          readOnly: true
+        require_isogroup_only:
+          type: boolean
+          readOnly: true
+        ward_bed_ref:
+          type: string
+          readOnly: true
+        notes_public:
+          type: string
+          readOnly: true
+        approved_by_staff_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        approved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        current_wave_number:
+          type: integer
+          readOnly: true
+        current_radius_km:
+          type: integer
+          readOnly: true
+        next_wave_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        active_pledge_count:
+          type: integer
+          readOnly: true
+        completed_donation_count:
+          type: integer
+          readOnly: true
+        alerts_sent_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        pledges:
+          type: array
+          items:
+            $ref: '#/components/schemas/HospitalPledgeSummary'
+          readOnly: true
+      required:
+      - active_pledge_count
+      - alerts_sent_count
+      - approved_at
+      - approved_by_staff_id
+      - blood_group_needed
+      - city_slug
+      - closed_at
+      - completed_donation_count
+      - created_at
+      - current_radius_km
+      - current_wave_number
+      - expires_at
+      - hospital_id
+      - id
+      - next_wave_at
+      - notes_public
+      - pledges
+      - rejection_reason
+      - require_isogroup_only
+      - source
+      - status
+      - target_pledge_count
+      - units_needed
+      - updated_at
+      - urgency
+      - ward_bed_ref
+    HospitalRequestExtend:
+      type: object
+      properties:
+        extend_hours:
+          type: integer
+          maximum: 72
+          minimum: 1
+      required:
+      - extend_hours
+    HospitalStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - Pending Verification
+        * `VERIFIED` - Verified
+        * `SUSPENDED` - Suspended
+    HospitalSummary:
+      type: object
+      properties:
+        pending_approval_count:
+          type: integer
+        active_requests_count:
+          type: integer
+        paused_requests_count:
+          type: integer
+        fulfilled_requests_count:
+          type: integer
+        total_active_pledges:
+          type: integer
+        total_completed_donations:
+          type: integer
+      required:
+      - active_requests_count
+      - fulfilled_requests_count
+      - paused_requests_count
+      - pending_approval_count
+      - total_active_pledges
+      - total_completed_donations
+    HospitalSuspend:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 240
+    HospitalTicketApprove:
+      type: object
+      properties:
+        blood_group_needed:
+          $ref: '#/components/schemas/RequiredBloodGroupEnum'
+        units_needed:
+          type: integer
+          maximum: 20
+          minimum: 1
+        urgency:
+          $ref: '#/components/schemas/UrgencyEnum'
+        require_isogroup_only:
+          type: boolean
+        ward_bed_ref:
+          type: string
+          maxLength: 64
+        notes_public:
+          type: string
+          maxLength: 280
+    HospitalTicketReject:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 240
+      required:
+      - reason
+    LocaleEnum:
+      enum:
+      - fr
+      - en
+      type: string
+      description: |-
+        * `fr` - Français
+        * `en` - English
+    LoginResponse:
+      type: object
+      properties:
+        mfa_required:
+          type: boolean
+        mfa_challenge_token:
+          type:
+          - string
+          - 'null'
+        access_token:
+          type:
+          - string
+          - 'null'
+        expires_in:
+          type:
+          - integer
+          - 'null'
+        user:
+          oneOf:
+          - $ref: '#/components/schemas/UserSummary'
+          - type: 'null'
+      required:
+      - mfa_required
+    MfaEnrollResponse:
+      type: object
+      properties:
+        secret:
+          type: string
+        provisioning_uri:
+          type: string
+      required:
+      - provisioning_uri
+      - secret
+    MfaVerify:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^\d{6}$
+        mfa_challenge_token:
+          type: string
+      required:
+      - code
+    MfaVerifyResponse:
+      type: object
+      properties:
+        mfa_enabled:
+          type: boolean
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    NullEnum:
+      type: 'null'
+    OtpRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 32
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: fr
+      required:
+      - phone
+    OtpRequestResponse:
+      type: object
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        expires_in:
+          type: integer
+      required:
+      - challenge_id
+      - expires_in
+    OtpVerify:
+      type: object
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          maxLength: 32
+        code:
+          type: string
+          pattern: ^\d{6}$
+        display_name:
+          type: string
+          default: ''
+          maxLength: 120
+        preferred_locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: fr
+      required:
+      - challenge_id
+      - code
+      - phone
+    PaginatedAdminCityList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCity'
+    PaginatedAdminHospitalList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminHospital'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedDonorAlertList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DonorAlert'
+    PaginatedDonorDonationList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DonorDonation'
+    PaginatedDonorPledgeList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DonorPledge'
+    PaginatedHospitalRequestList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HospitalRequest'
+    PaginatedPublicCityList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicCity'
+    PaginatedPublicHospitalList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicHospital'
+    PaginatedPushSubscriptionList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PushSubscription'
+    PatchedAdminCity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          maxLength: 120
+        name_en:
+          type: string
+          maxLength: 120
+        timezone:
+          type: string
+          maxLength: 64
+        center_lat:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        center_lng:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        wave_radii_km:
+          type: array
+          items:
+            type: integer
+            maximum: 200
+            minimum: 1
+        wave_interval_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        default_pledge_multiplier:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_male_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_female_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cooldown_unspecified_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        daily_alert_cap:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedDonorProfileUpdate:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 120
+        preferred_locale:
+          $ref: '#/components/schemas/LocaleEnum'
+        city_id:
+          type: string
+          format: uuid
+        city_slug:
+          type: string
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        blood_group:
+          $ref: '#/components/schemas/BloodGroupEnum'
+        sex_for_cooldown:
+          $ref: '#/components/schemas/SexForCooldownEnum'
+        custom_cooldown_days:
+          type:
+          - integer
+          - 'null'
+          maximum: 365
+          minimum: 1
+        last_donation_at:
+          type:
+          - string
+          - 'null'
+          format: date
+        eligible_after:
+          type:
+          - string
+          - 'null'
+          format: date
+        push_opt_in:
+          type: boolean
+        sms_opt_in:
+          type: boolean
+        consent_version:
+          type: string
+          maxLength: 32
+    PledgeStatusEnum:
+      enum:
+      - PLEDGED
+      - CHECKED_IN
+      - DONATED
+      - CANCELLED
+      - EXPIRED
+      - DEFERRED_AT_SITE
+      type: string
+      description: |-
+        * `PLEDGED` - Pledged
+        * `CHECKED_IN` - Checked In
+        * `DONATED` - Donated
+        * `CANCELLED` - Cancelled
+        * `EXPIRED` - Expired
+        * `DEFERRED_AT_SITE` - Deferred at Site
+    PublicCity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          readOnly: true
+        name_en:
+          type: string
+          readOnly: true
+        timezone:
+          type: string
+          readOnly: true
+        center_lat:
+          type: number
+          format: double
+          readOnly: true
+        center_lng:
+          type: number
+          format: double
+          readOnly: true
+        wave_radii_km:
+          type: array
+          items:
+            type: integer
+            maximum: 32767
+            minimum: 0
+          readOnly: true
+        wave_interval_minutes:
+          type: integer
+          readOnly: true
+        default_pledge_multiplier:
+          type: integer
+          readOnly: true
+        cooldown_male_days:
+          type: integer
+          readOnly: true
+        cooldown_female_days:
+          type: integer
+          readOnly: true
+        cooldown_unspecified_days:
+          type: integer
+          readOnly: true
+        daily_alert_cap:
+          type: integer
+          readOnly: true
+      required:
+      - center_lat
+      - center_lng
+      - cooldown_female_days
+      - cooldown_male_days
+      - cooldown_unspecified_days
+      - daily_alert_cap
+      - default_pledge_multiplier
+      - id
+      - name_en
+      - name_fr
+      - slug
+      - timezone
+      - wave_interval_minutes
+      - wave_radii_km
+    PublicHospital:
+      type: object
+      description: Minimal public representation of verified hospitals (no internal
+        admin fields).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        facility_type:
+          allOf:
+          - $ref: '#/components/schemas/FacilityTypeEnum'
+          readOnly: true
+        address_text:
+          type: string
+          readOnly: true
+        public_phone:
+          type: string
+          readOnly: true
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lng:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - address_text
+      - facility_type
+      - id
+      - lat
+      - lng
+      - name
+      - public_phone
+    PushSubscription:
+      type: object
+      description: Privacy-safe push subscription summary (never returns endpoint
+        URL or key material).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_agent_short:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - updated_at
+      - user_agent_short
+    PushSubscriptionCreate:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          maxLength: 1024
+        p256dh:
+          type: string
+          maxLength: 256
+        auth:
+          type: string
+          maxLength: 128
+        user_agent_short:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - auth
+      - endpoint
+      - p256dh
+    RequestStatusEnum:
+      enum:
+      - PENDING_HOSPITAL_APPROVAL
+      - ACTIVE
+      - PAUSED_TARGET_MET
+      - FULFILLED
+      - CLOSED
+      - EXPIRED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING_HOSPITAL_APPROVAL` - Pending Hospital Approval
+        * `ACTIVE` - Active
+        * `PAUSED_TARGET_MET` - Paused (Target Met)
+        * `FULFILLED` - Fulfilled
+        * `CLOSED` - Closed
+        * `EXPIRED` - Expired
+        * `REJECTED` - Rejected
+    RequiredBloodGroupEnum:
+      enum:
+      - A+
+      - A-
+      - B+
+      - B-
+      - AB+
+      - AB-
+      - O+
+      - O-
+      type: string
+      description: |-
+        * `A+` - A+
+        * `A-` - A-
+        * `B+` - B+
+        * `B-` - B-
+        * `AB+` - AB+
+        * `AB-` - AB-
+        * `O+` - O+
+        * `O-` - O-
+    RoleEnum:
+      enum:
+      - DONOR
+      - HOSPITAL_STAFF
+      - PLATFORM_ADMIN
+      type: string
+      description: |-
+        * `DONOR` - Donor
+        * `HOSPITAL_STAFF` - Hospital Staff
+        * `PLATFORM_ADMIN` - Platform Admin
+    SessionResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/UserSummary'
+      required:
+      - access_token
+      - expires_in
+      - user
+    SexForCooldownEnum:
+      enum:
+      - MALE
+      - FEMALE
+      - UNSPECIFIED
+      type: string
+      description: |-
+        * `MALE` - Male
+        * `FEMALE` - Female
+        * `UNSPECIFIED` - Unspecified
+    SourceEnum:
+      enum:
+      - HOSPITAL
+      - FAMILY
+      type: string
+      description: |-
+        * `HOSPITAL` - Hospital
+        * `FAMILY` - Family
+    StaffLogin:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          maxLength: 256
+      required:
+      - email
+      - password
+    UrgencyEnum:
+      enum:
+      - CRITICAL
+      - URGENT
+      - PLANNED
+      type: string
+      description: |-
+        * `CRITICAL` - Critical
+        * `URGENT` - Urgent
+        * `PLANNED` - Planned
+    UserSummary:
+      type: object
+      description: Non-PII/masked representation of the authenticated user.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        hospital_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        preferred_locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        phone_masked:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        email_masked:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - display_name
+      - email_masked
+      - hospital_id
+      - id
+      - mfa_enabled
+      - phone_masked
+      - preferred_locale
+      - role
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
