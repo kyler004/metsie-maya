@@ -4,11 +4,15 @@ import {
   HeartHandshake,
   Lock,
   Radar,
+  Search,
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+
+import { SecondaryButton, fieldInputClass } from '../../components/ui';
 
 const SURFACES = [
   { key: 'donor', to: '/donor', icon: HeartHandshake, primary: true },
@@ -25,6 +29,21 @@ const PILLARS = [
 
 export default function HomePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [tokenInput, setTokenInput] = useState('');
+
+  const handleTrackSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const cleaned = tokenInput.trim();
+    if (!cleaned) {
+      return;
+    }
+    const parts = cleaned.split('/track/');
+    const token = parts.length > 1 ? parts[parts.length - 1].replace(/\/$/, '') : cleaned;
+    if (token) {
+      navigate(`/track/${encodeURIComponent(token)}`);
+    }
+  };
 
   return (
     <div className="space-y-10 sm:space-y-14">
@@ -88,6 +107,34 @@ export default function HomePage() {
             </span>
           </Link>
         ))}
+      </section>
+
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
+        <form
+          onSubmit={handleTrackSubmit}
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        >
+          <div className="flex-1">
+            <label
+              htmlFor="home-track-token"
+              className="mb-1.5 block text-sm font-medium text-[var(--color-ink)]"
+            >
+              {t('home.trackForm.title')}
+            </label>
+            <input
+              id="home-track-token"
+              type="text"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder={t('home.trackForm.placeholder')}
+              className={fieldInputClass}
+            />
+          </div>
+          <SecondaryButton type="submit" disabled={!tokenInput.trim()}>
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span>{t('home.trackForm.submit')}</span>
+          </SecondaryButton>
+        </form>
       </section>
 
       <section className="grid gap-4 border-t border-[var(--color-border)] pt-8 md:grid-cols-3">

@@ -10,7 +10,73 @@
     "family": "Family",
     "hospital": "Hospital",
     "admin": "Admin",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "logout": "Sign out"
+  },
+  "pwa": {
+    "updateReady": "A new version is available.",
+    "reload": "Update"
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "refresh": "Refresh",
+    "loadMore": "Load more",
+    "all": "All",
+    "optional": "Optional",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "noResults": "Nothing to display.",
+    "backHome": "Back to home",
+    "pollingHint": "Auto-refreshing every 10 s",
+    "bloodGroup": "Blood group",
+    "units": "Units needed",
+    "urgency": "Urgency",
+    "hospital": "Facility",
+    "city": "City",
+    "wardRef": "Ward / bed (non-sensitive)",
+    "notesPublic": "Public note (max 280 chars, no patient identity)",
+    "phone": "Phone (Cameroon / E.164)",
+    "otpCode": "OTP code (6 digits)",
+    "email": "Work email",
+    "password": "Password",
+    "totpCode": "Authenticator code (6 digits)",
+    "verify": "Verify",
+    "actions": "Actions",
+    "createdAt": "Created",
+    "expiresAt": "Expires",
+    "distance": "Approx. distance"
+  },
+  "urgency": {
+    "CRITICAL": "Critical (6 h)",
+    "URGENT": "Urgent (24 h)",
+    "PLANNED": "Planned (72 h)"
+  },
+  "status": {
+    "PENDING_HOSPITAL_APPROVAL": "Pending approval",
+    "ACTIVE": "Active",
+    "PAUSED_TARGET_MET": "Target met (paused)",
+    "FULFILLED": "Fulfilled",
+    "CLOSED": "Closed",
+    "EXPIRED": "Expired",
+    "REJECTED": "Rejected",
+    "PENDING": "Pending",
+    "VERIFIED": "Verified",
+    "SUSPENDED": "Suspended",
+    "PLEDGED": "Pledged",
+    "CHECKED_IN": "Checked in",
+    "DONATED": "Donated",
+    "CANCELLED": "Cancelled",
+    "DEFERRED_AT_SITE": "Deferred at site",
+    "ACCEPTED": "Accepted",
+    "DECLINED": "Declined",
+    "SELF_DECLARED": "Self-declared",
+    "HOSPITAL_VERIFIED": "Hospital-verified",
+    "UNKNOWN": "Unknown"
   },
   "home": {
     "eyebrow": "Verified emergency coordination",
@@ -38,6 +104,11 @@
         "cta": "Open admin"
       }
     },
+    "trackForm": {
+      "title": "Already have a tracking link or token?",
+      "placeholder": "Paste your private tracking token",
+      "submit": "Track request"
+    },
     "pillars": {
       "privacy": {
         "title": "Strict privacy",
@@ -53,28 +124,236 @@
       }
     }
   },
-  "placeholder": {
-    "branchLabel": "Dedicated branch",
-    "backHome": "Back to home",
-    "donor": {
-      "title": "Donor App",
-      "description": "Phone OTP sign-in, minimal profile, approximate pin, alert inbox, and donation history."
+  "auth": {
+    "staffTitle": "Verified hospital sign-in",
+    "adminTitle": "Platform admin sign-in",
+    "loginCta": "Sign in",
+    "mfaTitle": "Two-factor verification (TOTP)",
+    "mfaSubtitle": "Enter the 6-digit code from your authenticator app.",
+    "mfaVerifyCta": "Verify code",
+    "wrongRoleError": "This account does not have access to this portal.",
+    "mfaSetupTitle": "Two-factor authentication (TOTP)",
+    "mfaSetupDesc": "Protect your staff or admin account with an authenticator app.",
+    "mfaEnabled": "MFA is enabled on this account.",
+    "mfaStart": "Set up MFA",
+    "mfaSecretLabel": "Manual setup key:",
+    "mfaActivate": "Activate MFA",
+    "mfaActivatedSuccess": "MFA enabled successfully."
+  },
+  "family": {
+    "title": "Family blood request",
+    "subtitle": "No account needed. Verify your phone and route your ticket to a verified hospital for approval before donors are alerted.",
+    "stepOtp": "1. Verify your phone",
+    "stepDetails": "2. Request details",
+    "stepDone": "3. Private tracker",
+    "sendOtp": "Send SMS code",
+    "otpSent": "SMS code sent. It expires in 5 minutes.",
+    "verifyOtp": "Verify code",
+    "submitTicket": "Submit to hospital",
+    "selectCity": "Select a city",
+    "selectHospital": "Select a verified hospital",
+    "noHospitals": "No verified hospitals are available in this city.",
+    "ticketCreatedTitle": "Ticket submitted for approval",
+    "ticketCreatedBody": "Save this private tracking link carefully. It is only displayed once.",
+    "trackingUrlLabel": "Private tracking link",
+    "openTracker": "Open live tracker",
+    "newTicket": "New request",
+    "trackTitle": "Request tracking",
+    "trackLookupLabel": "Private tracking token",
+    "trackLookupCta": "Look up",
+    "pledgeProgress": "Pledges received",
+    "donationsCompleted": "Donations confirmed",
+    "waveInfo": "Current wave",
+    "rejectionReason": "Reason provided by the hospital",
+    "notFound": "Request not found. Please check your tracking link."
+  },
+  "donor": {
+    "title": "Donor App",
+    "loginTitle": "Quick phone sign-in",
+    "loginSubtitle": "Get a one-time SMS code. No password to remember.",
+    "displayName": "First name or alias (shown to hospital)",
+    "tabs": {
+      "alerts": "Alerts",
+      "pledges": "Pledges",
+      "profile": "Profile & Location",
+      "history": "History & Privacy"
     },
-    "family": {
-      "title": "Family Request & Tracker",
-      "description": "Phone-verified ticket routed to a verified hospital with a private status tracking link."
+    "alerts": {
+      "empty": "No alerts yet.",
+      "emptyDesc": "Complete your profile, set an approximate location, and toggle availability on to receive urgent alerts.",
+      "accept": "I can donate",
+      "decline": "Unavailable",
+      "selfCheckTitle": "Quick eligibility self-check",
+      "selfCheckConfirm": "I confirm I feel healthy today and have not donated blood recently.",
+      "pinReadyTitle": "Pledge confirmed — Check-in code",
+      "pinReadyBody": "Show this one-time QR code or PIN at the hospital reception desk."
     },
-    "hospital": {
-      "title": "Hospital / Blood Bank Console",
-      "description": "Family approval queue, urgent request creation, and one-time QR/PIN check-in."
+    "pledges": {
+      "empty": "No active or past pledges.",
+      "cancel": "Cancel pledge",
+      "cancelled": "Pledge cancelled."
     },
-    "admin": {
-      "title": "Admin Portal",
-      "description": "Hospital verification, immutable audit-log viewer, pilot city config, and aggregate stats."
+    "profile": {
+      "availabilityTitle": "Availability for urgent alerts",
+      "available": "Available",
+      "unavailable": "Paused",
+      "eligible": "Eligible for alerts",
+      "notEligible": "Currently ineligible",
+      "nextEligible": "Next eligible date",
+      "reasons": "Items remaining",
+      "reasonLabels": {
+        "city_required": "City required",
+        "consent_required": "Consent required",
+        "location_required": "Home pin required",
+        "blood_group_unknown": "Blood group required",
+        "unavailable": "Availability paused",
+        "cooldown_or_deferral_active": "Donation cooldown active"
+      },
+      "formTitle": "Minimal non-diagnostic profile",
+      "sexCooldown": "Cooldown policy category",
+      "sexOptions": {
+        "MALE": "Male (90 d min)",
+        "FEMALE": "Female (120 d min)",
+        "UNSPECIFIED": "Unspecified (120 d min)"
+      },
+      "customCooldown": "Custom cooldown (days)",
+      "lastDonation": "Last donation date",
+      "smsOptIn": "Receive alerts via SMS",
+      "consentLabel": "I agree to minimal data processing (version v1, zero lab results stored).",
+      "saved": "Profile saved.",
+      "locationTitle": "Approximate location (~330 m)",
+      "locationNote": "Coordinates are snapped server-side to a ~330 m cell and are never shared with hospitals.",
+      "homePin": "Home area",
+      "workPin": "Work area (optional)",
+      "useGps": "Use GPS",
+      "clearWork": "Clear work area",
+      "presetPlaceholder": "Choose a Yaoundé neighborhood",
+      "locationSaved": "Approximate location saved.",
+      "gpsUnavailable": "Geolocation unavailable. Pick a neighborhood.",
+      "pushTitle": "Web Push notifications",
+      "pushEnable": "Enable push notifications",
+      "pushUnsupported": "This browser does not support Web Push.",
+      "pushMissingKey": "VAPID public key is not configured in this environment.",
+      "pushEmpty": "No devices registered.",
+      "pushRemove": "Remove"
+    },
+    "history": {
+      "donationsTitle": "Donation history",
+      "emptyDonations": "No donations recorded yet.",
+      "privacyTitle": "Your data rights",
+      "exportBtn": "Export my data (JSON)",
+      "exportDesc": "Download a full copy of your profile, alerts, pledges, and donations.",
+      "eraseBtn": "Permanently delete my account",
+      "eraseDesc": "Immediately removes your phone, coordinates, push subscriptions, and sessions. Anonymous hospital counts stay intact.",
+      "eraseConfirmTitle": "Confirm irreversible deletion",
+      "eraseConfirmPrompt": "Type DELETE to permanently erase your data.",
+      "eraseKeyword": "DELETE"
+    }
+  },
+  "hospital": {
+    "title": "Hospital Console",
+    "summary": {
+      "pending": "Pending",
+      "active": "Active",
+      "paused": "Paused",
+      "fulfilled": "Fulfilled",
+      "pledges": "Active pledges",
+      "donations": "Donations logged"
+    },
+    "tabs": {
+      "queue": "Approval queue",
+      "requests": "Requests",
+      "new": "New urgent request",
+      "security": "Security"
+    },
+    "queue": {
+      "empty": "No pending family tickets.",
+      "approve": "Approve & broadcast",
+      "reject": "Reject",
+      "approveTitle": "Approve and start alert waves",
+      "isogroupOnly": "Require exact blood group only (ISOGROUP)",
+      "rejectTitle": "Reject family ticket",
+      "rejectReason": "Rejection reason"
+    },
+    "requests": {
+      "empty": "No requests found.",
+      "createTitle": "New direct urgent request",
+      "createCta": "Create & broadcast",
+      "detailTitle": "Request detail",
+      "backToList": "Back to list",
+      "pledgesTitle": "Pledged donors (minimized view)",
+      "noPledges": "No pledges yet.",
+      "extend": "Extend (+h)",
+      "fulfill": "Mark fulfilled",
+      "close": "Close",
+      "checkinTitle": "Check-in desk (PIN / QR)",
+      "checkinLabel": "PIN code (XXXX-XXXX) or QR (MM1:...)",
+      "verifiedGroup": "Verified blood group on site (optional)",
+      "checkinCta": "Confirm donation",
+      "checkinSuccess": "Donation recorded and donor cooldown updated.",
+      "defer": "Defer at site",
+      "deferTitle": "Temporary deferral (no medical reason)",
+      "deferDate": "Generic eligible-after date (optional)"
+    }
+  },
+  "admin": {
+    "title": "Admin Portal",
+    "summary": {
+      "citiesActive": "Active cities",
+      "hospitalsVerified": "Verified hospitals",
+      "hospitalsPending": "Pending",
+      "hospitalsSuspended": "Suspended",
+      "donorsAvailable": "Available donors",
+      "staffUsers": "Staff accounts"
+    },
+    "tabs": {
+      "hospitals": "Hospitals",
+      "audit": "Audit logs",
+      "cities": "Pilot cities",
+      "security": "Security"
+    },
+    "hospitals": {
+      "add": "Add facility",
+      "verify": "Verify",
+      "suspend": "Suspend",
+      "suspendTitle": "Suspend facility",
+      "suspendReason": "Suspension reason",
+      "name": "Facility name",
+      "type": "Type",
+      "address": "Address",
+      "phone": "Public phone",
+      "license": "License reference",
+      "lat": "Latitude",
+      "lng": "Longitude"
+    },
+    "audit": {
+      "filterAction": "Filter by action (e.g. hospital.verified)",
+      "filterHospital": "Filter by hospital UUID",
+      "empty": "No audit entries found.",
+      "action": "Action",
+      "actor": "Role",
+      "target": "Target",
+      "metadata": "Metadata",
+      "date": "Date (Douala)"
+    },
+    "cities": {
+      "add": "Add city",
+      "edit": "Edit",
+      "slug": "Slug",
+      "nameFr": "Name (FR)",
+      "nameEn": "Name (EN)",
+      "radii": "Wave radii (km, comma-separated)",
+      "interval": "Wave interval (min)",
+      "multiplier": "Pledge multiplier",
+      "cooldownMale": "Male cooldown (d)",
+      "cooldownFemale": "Female cooldown (d)",
+      "cooldownUnspec": "Unspecified cooldown (d)",
+      "dailyCap": "Daily alert cap",
+      "active": "Active city"
     }
   },
   "footer": {
-    "note": "Metsié-Maya · MVP scaffold ready for the Yaoundé pilot rollout.",
-    "bilingual": "Français / English"
+    "note": "Metsié-Maya · Bilingual blood donor network for Cameroon.",
+    "bilingual": "Français / English · Africa/Douala"
   }
 }
