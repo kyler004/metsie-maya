@@ -1,9 +1,9 @@
 # Metsié-Maya — Architecture Specification
 
-**Status:** Draft for Review (Pre-Scaffold)  
+**Status:** Implemented — MVP v1 Complete (PRs `#1`–`#10` merged on `main`; pre-pilot operational checklist pending)  
 **Pilot Region:** Yaoundé, Cameroon (`Africa/Douala`, UTC+1)  
 **Languages:** French (`fr`) and English (`en`) from Day One  
-**Core Stack:** Django + DRF + GeoDjango · PostgreSQL + PostGIS · Procrastinate · React + Vite + TypeScript PWA · Docker Compose
+**Core Stack:** Django 5.2 + DRF + GeoDjango · PostgreSQL 16 + PostGIS · Procrastinate · React 19 + Vite 6 + TypeScript + Tailwind v4 PWA · Docker Compose
 
 ---
 
@@ -76,7 +76,7 @@ To minimize moving parts in MVP, **PostgreSQL + PostGIS** is the single stateful
 - `TaskQueue` seam: **Procrastinate** (`SKIP LOCKED` + `LISTEN/NOTIFY`) → **Celery + Redis** when sustained job throughput exceeds Postgres polling comfort.
 - `RateLimiter` / `Cache` seam: **PostgreSQL buckets** → **Redis** atomic sliding-window Lua/INCR when write RPS grows.
 - `SecretKeyProvider` seam: environment-injected versioned master key → **KMS / Vault** envelope encryption.
-- `SMSProvider` seam: `ConsoleSMSProvider` / `MockSMSProvider` → **Africa's Talking / Twilio / Orange Cameroun SMS**.
+- `SMSProvider` seam: `ConsoleSMSProvider` / `InMemorySMSProvider` → `AfricasTalkingSMSProvider` / `TwilioSMSProvider` / `OrangeCameroonSMSProvider`.
 
 ### 2.3 Connection Pool Budget & Server-Side Timeouts
 PostgreSQL defaults to `max_connections = 100`. Size every tier conservatively so deploys and spikes stay well below the ceiling:
@@ -366,44 +366,47 @@ All endpoints live under `/api/v1/` and publish an **OpenAPI 3.1** schema via **
 ## 8. Pluggable Notification Adapter Architecture
 
 ```python
-# backend/apps/notifications/providers.py (interface sketch)
+# backend/apps/notifications/sms.py & push.py (implemented interfaces)
 class SMSProvider(Protocol):
     def send_sms(self, *, to_e164: str, body: str, idempotency_key: str) -> SMSDeliveryResult: ...
+
+class WebPushProvider(Protocol):
+    def send_push(self, *, subscription: PushTarget, payload: dict[str, Any]) -> PushDeliveryResult: ...
 ```
 
-- **`ConsoleSMSProvider` / `MockSMSProvider` (dev & CI):** Prints/records structured delivery stubs (redacting OTPs in non-local envs) so the full OTP, family-ticket, and wave-alert loops run end-to-end without paid SMS credits.
-- **Production SMS adapters (future drop-ins):** Africa's Talking, Twilio, Orange Cameroun SMS — configured solely via environment variables.
-- **`WebPushProvider`:** Uses `pywebpush` with VAPID keys; automatically removes subscriptions returning HTTP `404` or `410`.
-- **Fallback logic:** Wave alerts attempt Web Push first for `push_opt_in` donors and invoke SMS when no active push subscription exists (or for `CRITICAL` urgency when `sms_opt_in = TRUE`).
-- **Bilingual GSM-7 templates:** Stored in `fr` and `en`, kept concise (≤ 160 chars for SMS) and free of patient-identifying details (e.g., `[Metsié-Maya] URGENT O+ à Hôpital Central (Yaoundé, <5km). Pouvez-vous donner ? Ouvrir : <short-link>`).
+- **`ConsoleSMSProvider` / `InMemorySMSProvider` (dev & CI):** Prints/records structured delivery stubs (redacting OTPs in non-local envs) so the full OTP, family-ticket, and wave-alert loops run end-to-end without paid SMS credits.
+- **Production SMS adapters (implemented via `httpx` with `3s`/`8s` timeouts & jittered retries):** `AfricasTalkingSMSProvider`, `TwilioSMSProvider`, and `OrangeCameroonSMSProvider` (thread-safe OAuth2 token cache) — selected and configured solely via environment variables.
+- **`VapidWebPushProvider`:** Uses `pywebpush` (`2.3.0`) with VAPID keys (`ConsoleWebPushProvider` / `InMemoryWebPushProvider` in dev/CI); classifies `404`/`410` responses as `gone=True` without retry and auto-prunes dead subscriptions.
+- **Fallback logic:** Wave alerts run strictly outside DB transactions: Web Push first for `push_opt_in` donors, automatic SMS fallback when push does not deliver, and **dual Push + SMS** for `CRITICAL` urgency when `sms_opt_in = TRUE`.
+- **Bilingual GSM-7 templates:** Implemented in `apps/notifications/templates.py` with GSM 03.38 7-bit basic validation/transliteration, kept strictly `≤ 160` chars and free of patient-identifying details (ward/notes/names never included).
 
 ---
 
 ## 9. Frontend Architecture & Design System (React + Vite PWA)
 
 ### 9.1 Tech Choices & Route Structure
-- **Framework:** React 18/19 + Vite + TypeScript + Tailwind CSS (design tokens defined in CSS custom properties).
-- **API Client:** Generated TypeScript types/hooks from Django's OpenAPI 3.1 schema (no hand-typed API drift).
-- **i18n:** `i18next` + `react-i18next` (`fr` default fallback when browser locale is French, `en` otherwise), persistent switcher in header, `Intl.DateTimeFormat` locked to `Africa/Douala`.
-- **PWA:** `vite-plugin-pwa` (Workbox) providing installable manifest, offline app shell, Web Push `push` / `notificationclick` service-worker handlers, and clean version update prompt.
+- **Framework:** React 19 + Vite 6 + TypeScript + Tailwind CSS v4 (design tokens defined in CSS custom properties in `frontend/src/index.css`).
+- **API Client:** Strongly typed `apiFetch` client (`src/api/client.ts`, `src/api/endpoints.ts`) backed by generated OpenAPI 3.1 TypeScript types (`frontend/openapi.yml` → `frontend/src/api/schema.d.ts`, **77 schemas**). Includes single-flight `401` refresh rotation and `Idempotency-Key` support. Access JWT stays strictly in memory (`src/context/AuthContext.tsx`); refresh token stays in an `HttpOnly` cookie.
+- **i18n:** `i18next` + `react-i18next` (`fr` default fallback when browser locale is French, `en` otherwise), persistent switcher in header, exact key parity enforced by `src/__tests__/i18n.test.ts`, `Intl.DateTimeFormat` locked to `Africa/Douala`.
+- **PWA:** `vite-plugin-pwa` with Workbox `injectManifest` strategy and custom service worker (`src/sw/sw.ts`) providing installable manifest, precached offline app shell (`self.__WB_MANIFEST`), SPA navigation fallback (denylist `/api/` and `/health/` matching `frontend/nginx.conf`), Web Push `push` / `notificationclick` handlers, and `PwaUpdatePrompt` reload toast.
 - **Route tree (code-split via `React.lazy`):**
-  - `/` — Bilingual landing & quick actions (Become a Donor · Request Blood for a Family Member · Hospital Login)
-  - `/donor/*` — OTP Login, Onboarding (blood group + snapped pin + consent), Alert Inbox, Active Pledge Check-In Code/QR, Donation History & Cooldown, Privacy/Export/Delete
-  - `/request` & `/track/:token` — Family ticket submission + live status tracker
-  - `/hospital/*` — Staff Login, Overview Counters, Family Approval Queue, Urgent Requests List & Detail, New Request Form, One-Time Code/QR Check-In Scanner (manual entry + optional camera QR scan)
-  - `/admin/*` — Admin Login, Overview Stats, Hospital Verification Queue, Immutable Audit Log Explorer, City Settings
+  - `/` — Bilingual landing, quick actions, and track-token lookup form
+  - `/donor/*` — OTP Login, Alerts Inbox + self-check accept modal + local one-time PIN/QR (`qrcode` data URL), Pledges, Profile (`~330 m` Home/Work pin + Web Push), Donation History, JSON Export & Self-Erasure
+  - `/request` & `/track/:token` — Phone-OTP family ticket wizard (`Idempotency-Key`) + 10s-polled live status tracker
+  - `/hospital/*` — Argon2id + TOTP MFA Login, 10s-polled KPI summary, Family Approval Queue (overrides & reject), Direct Request creation, Request Detail w/ anonymized pledges, One-Time PIN/QR Check-In Desk, Generic Defer at Site, Extend/Fulfill/Close, MFA setup
+  - `/admin/*` — Argon2id + TOTP MFA Login, 10s-polled KPI summary, Hospitals create/verify/suspend, debounced (`250 ms`) Immutable Audit Log Explorer w/ cursor pagination, Pilot Cities config editor, MFA setup
 
 ### 9.2 Performance & Resilience
-- **Smart polling:** Active hospital queue/request dashboards, admin queue, and family tracking pages poll lightweight summary endpoints every **10 seconds**, automatically pausing when `document.hidden === true` and applying exponential backoff on transient failures.
-- **Cancellation & debouncing:** All filter/search inputs use debounce (`250 ms`) and `AbortController` so stale responses never overwrite fresh state.
-- **Memoization & virtualization:** Lists exceeding `~100` rows (e.g., audit logs, large request archives) use virtualization; heavy views/scanners load lazily on demand.
+- **Smart polling:** Active hospital queue/request dashboards, admin KPIs, and family tracking pages poll lightweight summary endpoints every **10 seconds** via `useVisibilityPolling`, automatically pausing when `document.hidden === true` and applying exponential backoff on transient failures.
+- **Cancellation & debouncing:** Filter/search inputs use `useDebouncedValue` (`250 ms`) and `AbortController` so stale responses never overwrite fresh state.
+- **Lazy loading:** All four role surfaces and `QrCodeBox` load as separate code-split chunks on demand.
 
 ### 9.3 Visual Design Tokens (Calm, Trustworthy Medical UI)
 - **Surfaces:** Crisp off-white canvas (`#F8F9FA` / `#FFFFFF` cards) with subtle slate hairline borders (`#E2E8F0`).
 - **Typography:** Deep slate/charcoal text (`#0F172A` primary, `#475569` secondary), tabular numerals (`tabular-nums`) for pledge counters, distances, and countdown timers.
 - **Accent — Restrained Crimson/Burgundy:** Reserved exclusively for urgent blood requests, blood-group badges on active alerts, and primary CTAs (e.g., `#9F1239` / `#BE123C`).
-- **Semantic Status — Sage/Emerald & Amber:** Verified hospitals / fulfilled requests / eligible donor state in sage/emerald (`#047857` / `#ECFDF5`); pending review / urgent caution in warm amber (`#B45309` / `#FFFBEB`).
-- **Accessibility:** Minimum WCAG AA contrast, `≥ 44px` mobile touch targets, clear keyboard focus rings, status never conveyed by color alone (always paired with icon + text label).
+- **Semantic Status — Sage/Emerald, Amber & Info Slate-Blue:** Verified hospitals / fulfilled requests / eligible donor state in sage/emerald (`#047857` / `#ECFDF5`); pending review / urgent caution in warm amber (`#B45309` / `#FFFBEB`); informational banners in slate/blue (`--color-info` / `--color-info-soft`).
+- **Accessibility:** Minimum WCAG AA contrast, `≥ 44px` mobile touch targets, clear `:focus-visible` outlines, status never conveyed by color alone (always paired with icon + text label).
 
 ---
 
@@ -412,29 +415,43 @@ class SMSProvider(Protocol):
 ```text
 metsie-maya/
 ├── backend/
-│   ├── config/                 # Django settings (base/dev/prod), urls, wsgi, procrastinate app
+│   ├── config/                 # Django settings (base/dev/prod/test), urls, wsgi/asgi, gunicorn.conf.py
 │   ├── apps/
-│   │   ├── core/               # Crypto (AES-256-GCM + blind index), permissions, rate limit, health, audit
-│   │   ├── cities/             # City config & hospitals
-│   │   ├── accounts/           # Users, OTP, JWT/refresh rotation, MFA hooks, RBAC
-│   │   ├── donors/             # Profiles, privacy grid snapping, eligibility, export/delete
-│   │   ├── requests/           # Blood requests, family tickets, pledges, donations, state machine
-│   │   ├── matching/           # ABO/Rh matrix, PostGIS ST_DWithin queries, wave engine
-│   │   └── notifications/      # Push/SMS provider adapters, bilingual templates, Procrastinate tasks
-│   ├── Dockerfile              # Non-root USER, pinned Python lockfile
+│   │   ├── core/               # Crypto (AES-256-GCM + blind index), IdempotencyRecord, permissions, rate limit, health, audit, db.py
+│   │   ├── cities/             # City config, Hospital models, public/admin APIs, seed_yaounde
+│   │   ├── accounts/           # Users, OTP, JWT/refresh rotation, TOTP MFA, RBAC
+│   │   ├── donors/             # Profiles, ~330 m snapping, partial GiST RunSQL, eligibility, export/erasure
+│   │   ├── requests/           # Blood requests, family tickets, pledges, donations, check-in PIN/QR
+│   │   ├── matching/           # ABO/Rh matrix, UNION ALL wave engine, Procrastinate tasks, donor alerts
+│   │   └── notifications/      # Encrypted PushSubscription, VAPID Web Push, GSM-7 templates, SMS adapters
+│   ├── scripts/                # verify_postgis_scale.py (25k-row PostGIS benchmark)
+│   ├── tests/                  # 9 pytest modules (73 passing tests)
+│   ├── Dockerfile              # Non-root appuser (uid 10001), pinned uv.lock
 │   └── manage.py
 ├── frontend/
+│   ├── openapi.yml             # Exported OpenAPI 3.1 schema (0 warnings)
 │   ├── src/
-│   │   ├── api/                # Generated OpenAPI TypeScript client
-│   │   ├── i18n/               # fr.json / en.json
-│   │   ├── components/         # Shared UI primitives & design tokens
-│   │   ├── features/           # donor/, family/, hospital/, admin/
-│   │   └── sw/                 # Web Push & PWA handlers
-│   ├── Dockerfile              # Multi-stage build → non-root Nginx/static server
+│   │   ├── api/                # client.ts, endpoints.ts, generated schema.d.ts (77 schemas)
+│   │   ├── context/            # In-memory AuthContext.tsx
+│   │   ├── hooks/              # useVisibilityPolling, useDebouncedValue
+│   │   ├── i18n/               # Exact-parity fr.json / en.json
+│   │   ├── components/         # UI primitives, Layout, StaffLoginView, QrCodeBox, PwaUpdatePrompt
+│   │   ├── features/           # home/, donor/, family/, hospital/, admin/
+│   │   ├── sw/                 # Custom Workbox injectManifest Web Push service worker (sw.ts)
+│   │   ├── utils/              # format.ts (Africa/Douala), push.ts
+│   │   └── __tests__/          # HomePage, hooks, i18n, Surfaces integration tests
+│   ├── nginx.conf              # Unprivileged Nginx SPA + /api/ & /health/ proxy + CSP/1 MB cap
+│   ├── Dockerfile              # Multi-stage build → nginx-unprivileged:1.27-alpine
 │   └── package.json
 ├── docs/
-│   └── ARCHITECTURE.md         # This specification
+│   ├── ARCHITECTURE.md         # This specification
+│   ├── BRANCHING.md            # Branch strategy & merged PR ledger (#1–#10)
+│   └── DEVELOPMENT_PROCESS.md  # Full engineering process, pitfalls, verification ledgers & launch checklist
+├── scripts/
+│   └── audit_scalability.py    # Static Phase 1–6 guardrail checker
 ├── docker-compose.yml          # Local/dev orchestration (PostGIS, migrate job, API, worker, frontend)
+├── docker-compose.scale.yml    # Multi-replica override (2 API + 2 workers behind Nginx LB)
+├── Makefile                    # Dev/test/lint/schema/audit shortcuts
 ├── .env.example                # Non-secret sample configuration
 └── README.md
 ```
